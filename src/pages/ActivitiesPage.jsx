@@ -781,18 +781,20 @@ export default function ActivitiesPage() {
               </button>
             </div>
             <div className="modal-body">
-              <p className="text-sm" style={{ marginBottom: 10 }}>
+              <p className="text-sm" style={{ marginBottom: (deleteTarget.registered_count || 0) > 0 ? 10 : 0 }}>
                 Bạn có chắc chắn muốn xóa hoạt động{' '}
                 <strong>“{deleteTarget.title}”</strong> không?
               </p>
-              <div className="alert alert-warning" style={{ marginBottom: 0 }}>
-                <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
-                <div className="text-xs">
-                  Thao tác này sẽ xóa vĩnh viễn sự kiện, mã QR điểm danh và danh sách{' '}
-                  <strong>{deleteTarget.registered_count || 0} sinh viên đã đăng ký</strong> khỏi
-                  hệ thống. Không thể hoàn tác.
+              {(deleteTarget.registered_count || 0) > 0 && (
+                <div className="alert alert-warning" style={{ marginBottom: 0 }}>
+                  <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <div className="text-xs">
+                    Thao tác này sẽ xóa vĩnh viễn sự kiện, mã QR điểm danh và danh sách{' '}
+                    <strong>{deleteTarget.registered_count} sinh viên đã đăng ký</strong> khỏi
+                    hệ thống. Không thể hoàn tác.
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
             <div className="modal-footer">
               <button
