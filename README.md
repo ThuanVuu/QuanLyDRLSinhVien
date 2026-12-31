@@ -40,12 +40,15 @@ frontend/
 │   ├── api/
 │   │   └── client.js             # Fetch wrapper (credentials: include + CSRF header)
 │   ├── components/
+│   │   ├── AttendanceImportModal.jsx # Modal đối chiếu điểm danh CSV/Excel/Google Sheets mở trực tiếp từ thẻ sự kiện
 │   │   ├── Layout.jsx            # Sidebar Desktop + Mobile Bottom Nav
 │   │   ├── ProtectedRoute.jsx    # Bảo vệ route theo đăng nhập & vai trò
 │   │   ├── QrScannerModal.jsx    # Quét mã QR bằng camera (html5-qrcode) + nhập tay
-│   │   ├── RegistrationsModal.jsx# Danh sách SV, xuất .XLSX/.CSV & tải lên đối chiếu CSV/Excel/Google Sheets
+│   │   ├── RegistrationsModal.jsx# Danh sách SV & xuất Excel định dạng đẹp (.XLSX) / .CSV
 │   │   ├── SchoolLogo.jsx        # Component hiển thị logo HCE
 │   │   └── StatusBadge.jsx       # Badge trạng thái, xếp loại & vai trò
+│   ├── utils/
+│   │   └── excelExport.js        # Xuất file Excel có style đẹp (xlsx-js-style), CSV & đọc tệp đối chiếu
 │   ├── context/
 │   │   └── AuthContext.jsx       # Trạng thái người dùng & Toast notifications
 │   ├── pages/

@@ -14,11 +14,13 @@ import {
   ScanLine,
   Award,
   FileSpreadsheet,
+  Upload,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import QrScannerModal from '../components/QrScannerModal.jsx';
 import RegistrationsModal from '../components/RegistrationsModal.jsx';
+import AttendanceImportModal from '../components/AttendanceImportModal.jsx';
 
 export default function ActivitiesPage() {
   const { user, addToast } = useAuth();
@@ -35,9 +37,12 @@ export default function ActivitiesPage() {
   const [qrModal, setQrModal] = useState(null); // { activity, qr, attendees }
   const [qrLoading, setQrLoading] = useState(false);
 
-  // Modal danh sách sinh viên đăng ký & đối chiếu CSV/Excel/Google Sheets (chỉ creator và admin)
+  // Modal danh sách sinh viên đăng ký (chỉ creator và admin)
   const [regModal, setRegModal] = useState(null); // { activity, summary, registrations }
   const [regLoading, setRegLoading] = useState(false);
+
+  // Modal đối chiếu điểm danh trực tiếp trên thẻ sự kiện (chỉ creator và admin)
+  const [importActivity, setImportActivity] = useState(null);
 
   const [form, setForm] = useState({
     semesterId: '',
@@ -260,7 +265,7 @@ export default function ActivitiesPage() {
                   <div className="progress-fill" style={{ width: `${pct}%` }} />
                 </div>
 
-                {/* Nút lấy mã QR & danh sách SV đăng ký — chỉ hiển thị cho creator & admin */}
+                {/* Nút lấy mã QR, danh sách SV & đối chiếu điểm danh — chỉ hiển thị cho creator & admin */}
                 {canManageEvents && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <button
@@ -280,6 +285,14 @@ export default function ActivitiesPage() {
                     >
                       <FileSpreadsheet size={16} />
                       <span>Danh sách SV đăng ký ({act.registered_count})</span>
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      style={{ width: '100%' }}
+                      onClick={() => setImportActivity(act)}
+                    >
+                      <Upload size={16} />
+                      <span>Đối chiếu điểm danh (Excel / CSV / Sheet)</span>
                     </button>
                   </div>
                 )}
@@ -603,17 +616,22 @@ export default function ActivitiesPage() {
         </div>
       )}
 
-      {/* Modal danh sách sinh viên đăng ký & đối chiếu CSV / Excel / Google Sheets (Creator & Admin) */}
+      {/* Modal danh sách sinh viên đăng ký & tải Excel đẹp / CSV (Creator & Admin) */}
       {regModal && (
         <RegistrationsModal
           modalData={regModal}
           loading={regLoading}
           onClose={() => setRegModal(null)}
           onRefresh={() => openRegistrationsModal(regModal.activity.id)}
-          onImported={async () => {
-            await openRegistrationsModal(regModal.activity.id);
-            await loadData();
-          }}
+        />
+      )}
+
+      {/* Modal đối chiếu điểm danh từ CSV / Excel / Google Sheets (mở trực tiếp từ thẻ sự kiện) */}
+      {importActivity && (
+        <AttendanceImportModal
+          activity={importActivity}
+          onClose={() => setImportActivity(null)}
+          onImported={() => loadData()}
         />
       )}
 
