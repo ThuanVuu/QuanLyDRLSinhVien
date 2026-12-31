@@ -30,7 +30,7 @@ function buildRowsArray(registrations) {
     r.email || '',
     r.class_name || '',
     r.faculty || '',
-    r.checkin_status_label || 'Chưa quét mã điểm danh',
+    r.has_checked_in ? '☑' : '☐',
     r.points_awarded ?? 0,
     formatDateTimeVi(r.registered_at),
     formatDateTimeVi(r.checked_in_at),
@@ -147,8 +147,7 @@ export function exportStyledExcel(activity, registrations) {
     const r = 5 + i;
     const isEven = i % 2 === 1;
     const baseFill = isEven ? 'F8FAFC' : 'FFFFFF';
-    const statusText = String(dataRows[i][6] || '').toLowerCase();
-    const isAttended = statusText.includes('đã');
+    const isAttended = dataRows[i][6] === '☑';
 
     for (let c = 0; c < EXPECTED_COLUMNS.length; c++) {
       const addr = XLSX.utils.encode_cell({ r, c });
@@ -165,17 +164,17 @@ export function exportStyledExcel(activity, registrations) {
         border: THIN_BORDER,
       };
 
-      // Cột Trạng thái điểm danh (c = 6) tô màu xanh lá / vàng nổi bật
+      // Cột Trạng thái điểm danh (c = 6) hiển thị ô checkbox ☑ / ☐ rõ nét
       if (c === 6) {
         cellStyle = {
           ...cellStyle,
           font: {
             name: 'Arial',
-            sz: 10,
+            sz: 14,
             bold: true,
-            color: { rgb: isAttended ? '047857' : 'B45309' },
+            color: { rgb: isAttended ? '059669' : '94A3B8' },
           },
-          fill: { fgColor: { rgb: isAttended ? 'ECFDF5' : 'FFFBEB' } },
+          fill: { fgColor: { rgb: isAttended ? 'ECFDF5' : baseFill } },
         };
       }
 

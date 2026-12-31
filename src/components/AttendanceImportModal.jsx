@@ -128,9 +128,10 @@ export default function AttendanceImportModal({ activity, onClose, onImported })
                 Tải danh sách về chỉnh sửa bằng tay, sau đó tải lên để đối chiếu tự động:
               </div>
               <div className="text-xs">
-                • Cập nhật cột <strong>Trạng thái điểm danh</strong> thành{' '}
-                <code>Đã điểm danh</code> / <code>Đã tham gia</code> / <code>Có</code> /{' '}
-                <code>X</code> / <code>1</code> (hoặc <code>Chưa điểm danh</code> / <code>0</code>).
+                • Cập nhật cột <strong>Trạng thái điểm danh</strong> bằng checkbox{' '}
+                <code>☑</code> (hoặc <code>X</code> / <code>1</code> / <code>TRUE</code> /{' '}
+                <code>Đã điểm danh</code>) cho sinh viên đã tham gia, và <code>☐</code> (hoặc{' '}
+                <code>0</code> / <code>FALSE</code>) nếu chưa điểm danh.
                 <br />• Giữ đúng <strong>10 cột chuẩn</strong> (nếu thiếu hoặc dư cột, hệ thống sẽ
                 báo chi tiết tên từng cột lỗi).
               </div>
@@ -141,7 +142,7 @@ export default function AttendanceImportModal({ activity, onClose, onImported })
                   disabled={downloading}
                   onClick={() => handleDownloadCurrent('xlsx')}
                 >
-                  <Download size={13} /> Tải Excel đẹp (.XLSX)
+                  <Download size={13} /> Tải mẫu (.xlsx)
                 </button>
                 <button
                   type="button"

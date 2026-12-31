@@ -98,7 +98,7 @@ export default function RegistrationsModal({
                 className="btn btn-primary btn-sm"
                 onClick={handleDownloadExcel}
               >
-                <FileSpreadsheet size={14} /> Tải Excel đẹp (.XLSX)
+                <FileSpreadsheet size={14} /> Tải .XLSX
               </button>
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function RegistrationsModal({
 
           {filteredRegs.length === 0 ? (
             <div className="empty-state" style={{ padding: '28px 12px' }}>
-              Chưa có sinh viên nào phù hợp. Bạn vẫn có thể bấm <strong>Tải Excel đẹp (.XLSX)</strong>{' '}
+              Chưa có sinh viên nào phù hợp. Bạn vẫn có thể bấm <strong>Tải .XLSX</strong>{' '}
               để lấy mẫu chuẩn 10 cột và chỉnh sửa bằng tay.
             </div>
           ) : (
@@ -190,7 +190,7 @@ export default function RegistrationsModal({
             Đóng
           </button>
           <button className="btn btn-primary" onClick={handleDownloadExcel}>
-            <FileSpreadsheet size={15} /> Tải Excel đẹp (.XLSX)
+            <FileSpreadsheet size={15} /> Tải .XLSX
           </button>
         </div>
       </div>

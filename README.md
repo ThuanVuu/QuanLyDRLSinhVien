@@ -44,11 +44,11 @@ frontend/
 │   │   ├── Layout.jsx            # Sidebar Desktop + Mobile Bottom Nav
 │   │   ├── ProtectedRoute.jsx    # Bảo vệ route theo đăng nhập & vai trò
 │   │   ├── QrScannerModal.jsx    # Quét mã QR bằng camera (html5-qrcode) + nhập tay
-│   │   ├── RegistrationsModal.jsx# Danh sách SV & xuất Excel định dạng đẹp (.XLSX) / .CSV
+│   │   ├── RegistrationsModal.jsx# Danh sách SV & xuất Excel (.XLSX) / .CSV với checkbox trạng thái ☑ / ☐
 │   │   ├── SchoolLogo.jsx        # Component hiển thị logo HCE
 │   │   └── StatusBadge.jsx       # Badge trạng thái, xếp loại & vai trò
 │   ├── utils/
-│   │   └── excelExport.js        # Xuất file Excel có style đẹp (xlsx-js-style), CSV & đọc tệp đối chiếu
+│   │   └── excelExport.js        # Xuất file Excel định dạng đẹp (xlsx-js-style, checkbox ☑/☐), CSV & đọc tệp đối chiếu
 │   ├── context/
 │   │   └── AuthContext.jsx       # Trạng thái người dùng & Toast notifications
 │   ├── pages/
