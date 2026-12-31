@@ -405,29 +405,18 @@ function AdminDashboard() {
         <div className="card">
           <div className="card-header">
             <div>
-              <div className="card-title">Phân bố xếp loại điểm rèn luyện</div>
-              <div className="card-subtitle">Thống kê trên các phiếu đã phê duyệt kỳ hiện tại</div>
+              <div className="card-title">Đồ thị phân bố xếp loại điểm rèn luyện</div>
+              <div className="card-subtitle">
+                Số lượng sinh viên theo từng mức xếp loại (phiếu đã phê duyệt kỳ hiện tại)
+              </div>
             </div>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {distOrder.map((label) => {
-              const count = distMap.get(label) || 0;
-              const pct = stats.approved ? Math.round((count / totalApproved) * 100) : 0;
-              return (
-                <div key={label}>
-                  <div className="flex-between" style={{ marginBottom: 6 }}>
-                    <ClassificationBadge classification={label} />
-                    <span className="text-sm fw-700">
-                      {count} SV ({pct}%)
-                    </span>
-                  </div>
-                  <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+
+          <ClassificationLineChart
+            labels={distOrder}
+            counts={distOrder.map((label) => distMap.get(label) || 0)}
+            totalApproved={stats.approved || 0}
+          />
         </div>
 
         <div className="card">
@@ -464,6 +453,161 @@ function AdminDashboard() {
             ))}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ClassificationLineChart({ labels, counts, totalApproved }) {
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+
+  const width = 560;
+  const height = 250;
+  const padLeft = 42;
+  const padRight = 24;
+  const padTop = 30;
+  const padBottom = 42;
+
+  const plotW = width - padLeft - padRight;
+  const plotH = height - padTop - padBottom;
+  const maxVal = Math.max(4, ...counts);
+  const yStep = Math.ceil(maxVal / 4);
+  const yMax = yStep * 4;
+  const yTicks = [0, yStep, yStep * 2, yStep * 3, yMax];
+
+  const points = labels.map((label, idx) => {
+    const x = padLeft + (plotW / (labels.length - 1)) * idx;
+    const y = padTop + plotH - (counts[idx] / yMax) * plotH;
+    const pct = totalApproved > 0 ? Math.round((counts[idx] / totalApproved) * 100) : 0;
+    return { label, count: counts[idx], pct, x, y };
+  });
+
+  const linePath = points
+    .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join(' ');
+
+  const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+
+  return (
+    <div>
+      <div style={{ width: '100%', overflowX: 'auto' }}>
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          style={{ width: '100%', minWidth: 360, height: 'auto', display: 'block' }}
+          role="img"
+          aria-label="Đồ thị đường số lượng sinh viên theo từng loại điểm rèn luyện"
+        >
+          <defs>
+            <linearGradient id="drlAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2563EB" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+
+          {/* Đường lưới ngang và nhãn trục Y */}
+          {yTicks.map((tick) => {
+            const y = padTop + plotH - (tick / yMax) * plotH;
+            return (
+              <g key={tick}>
+                <line
+                  x1={padLeft}
+                  y1={y}
+                  x2={width - padRight}
+                  y2={y}
+                  stroke="#E2E8F0"
+                  strokeDasharray={tick === 0 ? undefined : '4 4'}
+                  strokeWidth="1"
+                />
+                <text
+                  x={padLeft - 10}
+                  y={y + 4}
+                  textAnchor="end"
+                  fill="#64748B"
+                  fontSize="11"
+                  fontWeight="600"
+                >
+                  {tick}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Vùng tô mờ dưới đường đồ thị */}
+          <path d={areaPath} fill="url(#drlAreaGrad)" />
+
+          {/* Đường đồ thị chính */}
+          <path
+            d={linePath}
+            fill="none"
+            stroke="#2563EB"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Các điểm dữ liệu & nhãn trục X */}
+          {points.map((p, idx) => {
+            const isHover = hoveredIdx === idx;
+            return (
+              <g
+                key={p.label}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+                style={{ cursor: 'pointer' }}
+              >
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={isHover ? 7 : 5.5}
+                  fill="#2563EB"
+                  stroke="#FFFFFF"
+                  strokeWidth="2.5"
+                />
+                <text
+                  x={p.x}
+                  y={p.y - 12}
+                  textAnchor="middle"
+                  fill={isHover ? '#1D4ED8' : '#0F172A'}
+                  fontSize="11.5"
+                  fontWeight="700"
+                >
+                  {p.count} SV
+                </text>
+                <text
+                  x={p.x}
+                  y={height - 14}
+                  textAnchor="middle"
+                  fill="#475569"
+                  fontSize="11.5"
+                  fontWeight="600"
+                >
+                  {p.label}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Tóm tắt nhanh tỷ lệ % theo từng mức xếp loại */}
+      <div
+        className="flex-row mt-2"
+        style={{
+          justifyContent: 'space-between',
+          padding: '10px 12px',
+          borderRadius: 12,
+          background: 'var(--bg-canvas)',
+          border: '1px solid var(--border-subtle)',
+        }}
+      >
+        {points.map((p) => (
+          <div key={p.label} style={{ textAlign: 'center', minWidth: 70 }}>
+            <ClassificationBadge classification={p.label} />
+            <div className="text-xs fw-700 mt-1">
+              {p.count} SV <span className="text-muted">({p.pct}%)</span>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
