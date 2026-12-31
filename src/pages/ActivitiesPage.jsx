@@ -13,6 +13,8 @@ import {
   RefreshCw,
   ScanLine,
   Award,
+  FileSpreadsheet,
+  Clock,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -32,6 +34,12 @@ export default function ActivitiesPage() {
   // Modal hiển thị mã QR (chỉ creator và admin)
   const [qrModal, setQrModal] = useState(null); // { activity, qr, attendees }
   const [qrLoading, setQrLoading] = useState(false);
+
+  // Modal danh sách sinh viên đăng ký & tải CSV (chỉ creator và admin)
+  const [regModal, setRegModal] = useState(null); // { activity, summary, registrations }
+  const [regLoading, setRegLoading] = useState(false);
+  const [regFilter, setRegFilter] = useState('all'); // 'all' | 'attended' | 'not_attended'
+  const [regSearch, setRegSearch] = useState('');
 
   const [form, setForm] = useState({
     semesterId: '',
@@ -116,6 +124,79 @@ export default function ActivitiesPage() {
     } finally {
       setQrLoading(false);
     }
+  };
+
+  const openRegistrationsModal = async (activityId) => {
+    setRegLoading(true);
+    setRegFilter('all');
+    setRegSearch('');
+    try {
+      const res = await api.get(`/activities/${activityId}/registrations`);
+      setRegModal({
+        activity: res.activity,
+        summary: res.summary,
+        registrations: res.registrations || [],
+      });
+    } catch (err) {
+      addToast(err.message, 'error');
+    } finally {
+      setRegLoading(false);
+    }
+  };
+
+  const downloadRegistrationsCsv = (modalData) => {
+    if (!modalData) return;
+    const escapeCsv = (val) => {
+      const s = String(val ?? '');
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const formatDateTime = (iso) => {
+      if (!iso) return '';
+      try {
+        return new Date(iso).toLocaleString('vi-VN');
+      } catch {
+        return iso;
+      }
+    };
+    const headers = [
+      'STT',
+      'MSSV',
+      'Họ và tên',
+      'Email',
+      'Lớp',
+      'Khoa',
+      'Trạng thái điểm danh',
+      'Điểm cộng',
+      'Thời gian đăng ký',
+      'Thời gian quét QR',
+    ];
+    const rows = (modalData.registrations || []).map((r, idx) =>
+      [
+        idx + 1,
+        r.student_code,
+        r.full_name,
+        r.email,
+        r.class_name,
+        r.faculty,
+        r.checkin_status_label,
+        r.points_awarded,
+        formatDateTime(r.registered_at),
+        formatDateTime(r.checked_in_at),
+      ]
+        .map(escapeCsv)
+        .join(',')
+    );
+    const csv = `\uFEFF${[headers.map(escapeCsv).join(','), ...rows].join('\r\n')}`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `danh-sach-sv-su-kien-${modalData.activity.id}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    addToast('Đã tải xuống danh sách sinh viên (.csv)!', 'success');
   };
 
   const handleCopyLink = async (text) => {
@@ -238,17 +319,28 @@ export default function ActivitiesPage() {
                   <div className="progress-fill" style={{ width: `${pct}%` }} />
                 </div>
 
-                {/* Nút lấy mã QR — chỉ hiển thị cho creator & admin */}
+                {/* Nút lấy mã QR & danh sách SV đăng ký — chỉ hiển thị cho creator & admin */}
                 {canManageEvents && (
-                  <button
-                    className="btn btn-secondary"
-                    style={{ width: '100%', marginBottom: canParticipate ? 8 : 0 }}
-                    disabled={qrLoading}
-                    onClick={() => openQrModal(act.id)}
-                  >
-                    <QrCode size={16} />
-                    <span>Lấy mã QR điểm danh</span>
-                  </button>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <button
+                      className="btn btn-secondary"
+                      style={{ width: '100%' }}
+                      disabled={qrLoading}
+                      onClick={() => openQrModal(act.id)}
+                    >
+                      <QrCode size={16} />
+                      <span>Lấy mã QR điểm danh</span>
+                    </button>
+                    <button
+                      className="btn btn-secondary"
+                      style={{ width: '100%' }}
+                      disabled={regLoading}
+                      onClick={() => openRegistrationsModal(act.id)}
+                    >
+                      <FileSpreadsheet size={16} />
+                      <span>Danh sách SV đăng ký ({act.registered_count})</span>
+                    </button>
+                  </div>
                 )}
 
                 {/* Khu vực hành động cho Sinh viên & Creator */}
@@ -569,6 +661,166 @@ export default function ActivitiesPage() {
           </div>
         </div>
       )}
+
+      {/* Modal danh sách sinh viên đăng ký & xuất CSV (Creator & Admin) */}
+      {regModal && (() => {
+        const kw = regSearch.trim().toLowerCase();
+        const filteredRegs = (regModal.registrations || []).filter((r) => {
+          if (regFilter === 'attended' && !r.has_checked_in) return false;
+          if (regFilter === 'not_attended' && r.has_checked_in) return false;
+          if (kw) {
+            return (
+              (r.full_name || '').toLowerCase().includes(kw) ||
+              (r.student_code || '').toLowerCase().includes(kw) ||
+              (r.email || '').toLowerCase().includes(kw) ||
+              (r.class_name || '').toLowerCase().includes(kw) ||
+              (r.faculty || '').toLowerCase().includes(kw)
+            );
+          }
+          return true;
+        });
+
+        return (
+          <div className="modal-backdrop" onClick={() => setRegModal(null)}>
+            <div className="modal-card wide" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <div>
+                  <div className="card-title">Danh sách sinh viên đăng ký sự kiện</div>
+                  <div className="text-xs text-muted">{regModal.activity.title}</div>
+                </div>
+                <button className="btn btn-ghost btn-sm" onClick={() => setRegModal(null)}>
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="modal-body">
+                <div className="flex-between mb-3">
+                  <div className="flex-row">
+                    <span className="badge badge-blue">
+                      Tổng đăng ký: {regModal.summary?.total || 0}
+                    </span>
+                    <span className="badge badge-emerald">
+                      <CheckCircle2 size={12} /> Đã quét QR: {regModal.summary?.attended || 0}
+                    </span>
+                    <span className="badge badge-amber">
+                      <Clock size={12} /> Chưa quét QR: {regModal.summary?.not_attended || 0}
+                    </span>
+                  </div>
+
+                  <div className="flex-row">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      disabled={regLoading}
+                      onClick={() => openRegistrationsModal(regModal.activity.id)}
+                    >
+                      <RefreshCw size={14} /> Làm mới
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={!regModal.registrations?.length}
+                      onClick={() => downloadRegistrationsCsv(regModal)}
+                    >
+                      <Download size={14} /> Tải danh sách (.CSV / Excel)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex-row mb-3">
+                  <select
+                    className="select"
+                    style={{ width: 210 }}
+                    value={regFilter}
+                    onChange={(e) => setRegFilter(e.target.value)}
+                  >
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="attended">Đã quét mã điểm danh</option>
+                    <option value="not_attended">Chưa quét mã điểm danh</option>
+                  </select>
+
+                  <input
+                    className="input"
+                    style={{ flex: 1, minWidth: 180 }}
+                    placeholder="Tìm theo tên, MSSV, email, lớp, khoa..."
+                    value={regSearch}
+                    onChange={(e) => setRegSearch(e.target.value)}
+                  />
+                </div>
+
+                {filteredRegs.length === 0 ? (
+                  <div className="empty-state" style={{ padding: '28px 12px' }}>
+                    Không có sinh viên nào phù hợp với bộ lọc.
+                  </div>
+                ) : (
+                  <div className="table-wrap">
+                    <table className="table">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>MSSV</th>
+                          <th>Họ và tên</th>
+                          <th>Email</th>
+                          <th>Lớp / Khoa</th>
+                          <th>Trạng thái điểm danh</th>
+                          <th>Điểm</th>
+                          <th>Thời gian quét QR</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredRegs.map((r, idx) => (
+                          <tr key={r.id}>
+                            <td className="text-xs text-muted">{idx + 1}</td>
+                            <td className="fw-700 text-sm">{r.student_code}</td>
+                            <td className="fw-700 text-sm">{r.full_name}</td>
+                            <td className="text-xs text-muted">{r.email}</td>
+                            <td>
+                              <div className="text-sm">{r.class_name || '—'}</div>
+                              <div className="text-xs text-muted">{r.faculty}</div>
+                            </td>
+                            <td>
+                              {r.has_checked_in ? (
+                                <span className="badge badge-emerald">
+                                  <CheckCircle2 size={12} /> Đã quét mã điểm danh
+                                </span>
+                              ) : (
+                                <span className="badge badge-amber">
+                                  <Clock size={12} /> Chưa quét mã điểm danh
+                                </span>
+                              )}
+                            </td>
+                            <td className="fw-700" style={{ color: r.has_checked_in ? 'var(--emerald)' : 'var(--text-muted)' }}>
+                              {r.has_checked_in ? `+${r.points_awarded}đ` : '0đ'}
+                            </td>
+                            <td className="text-xs text-muted" style={{ whiteSpace: 'nowrap' }}>
+                              {r.checked_in_at
+                                ? new Date(r.checked_in_at).toLocaleString('vi-VN')
+                                : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              <div className="modal-footer">
+                <button className="btn btn-secondary" onClick={() => setRegModal(null)}>
+                  Đóng
+                </button>
+                <button
+                  className="btn btn-primary"
+                  disabled={!regModal.registrations?.length}
+                  onClick={() => downloadRegistrationsCsv(regModal)}
+                >
+                  <Download size={15} /> Tải danh sách (.CSV / Excel)
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Modal quét QR cho Sinh viên */}
       {showScanner && (

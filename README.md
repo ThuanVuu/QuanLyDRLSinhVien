@@ -18,10 +18,10 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
   - Trang **Sự kiện & Hoạt động**: Đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
 - **Không gian Creator (`creator`)**:
   - Xem tổng quan, hồ sơ cá nhân & đổi mật khẩu; không có mục **Tự đánh giá ĐRL**, không đăng ký/quét QR tham gia phong trào như sinh viên và không có quyền quản trị `/admin/*`.
-  - Có quyền **Tạo sự kiện mới**, **Lấy / tải / tạo lại mã QR điểm danh** và theo dõi danh sách sinh viên đã quét QR.
+  - Có quyền **Tạo sự kiện mới**, **Lấy / tải / tạo lại mã QR điểm danh**, xem và **tải xuống danh sách sinh viên đăng ký (.CSV / Excel)** gồm đầy đủ thông tin sinh viên và trạng thái *Đã quét mã điểm danh / Chưa quét mã điểm danh*.
 - **Không gian Quản trị viên (`admin`)**:
   - Dashboard thống kê toàn trường, phân bố xếp loại và nhật ký hoạt động gần đây.
-  - **Tạo sự kiện & Cấp mã QR**: Xem ảnh QR lớn, tải ảnh PNG, sao chép link điểm danh, tạo lại mã QR mới và theo dõi danh sách sinh viên đã quét QR theo thời gian thực.
+  - **Tạo sự kiện, Cấp mã QR & Xuất danh sách SV**: Xem ảnh QR lớn, tải ảnh PNG, sao chép link điểm danh, tạo lại mã QR mới, xem và **tải danh sách sinh viên đăng ký (.CSV / Excel)** kèm trạng thái đã/chưa quét mã điểm danh.
   - **Xét duyệt phiếu điểm & Học kỳ**: Lọc theo học kỳ/trạng thái, xem minh chứng, điều chỉnh điểm duyệt, phê duyệt hoặc gửi yêu cầu chỉnh sửa; mở/đóng đợt đánh giá.
   - **Quản lý tài khoản & Phân quyền**: Tạo tài khoản, đổi vai trò (`Sinh viên` / `Creator` / `Quản trị viên`), khóa hoặc mở khóa tài khoản.
   - **Nhật ký bảo mật**: Theo dõi lịch sử đăng nhập, thay đổi quyền, duyệt điểm và điểm danh QR.
