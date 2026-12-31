@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { api } from '../api/client.js';
+import { api, setSessionToken, clearSessionToken } from '../api/client.js';
 
 const AuthContext = createContext(null);
 
@@ -33,6 +33,7 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const res = await api.post('/auth/login', credentials);
+    if (res.accessToken) setSessionToken(res.accessToken);
     setUser(res.user);
     addToast(`Chào mừng ${res.user.fullName}!`, 'success');
     return res.user;
@@ -40,6 +41,7 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const res = await api.post('/auth/register', payload);
+    if (res.accessToken) setSessionToken(res.accessToken);
     setUser(res.user);
     addToast('Đăng ký tài khoản thành công!', 'success');
     return res.user;
@@ -51,6 +53,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Bỏ qua lỗi mạng khi đăng xuất
     } finally {
+      clearSessionToken();
       setUser(null);
       addToast('Bạn đã đăng xuất an toàn.', 'info');
     }

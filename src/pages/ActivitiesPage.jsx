@@ -21,7 +21,7 @@ import QrScannerModal from '../components/QrScannerModal.jsx';
 export default function ActivitiesPage() {
   const { user, addToast } = useAuth();
   const canManageEvents = user?.role === 'admin' || user?.role === 'creator';
-  const canParticipate = user?.role === 'user' || user?.role === 'creator';
+  const canParticipate = user?.role === 'user';
 
   const [activities, setActivities] = useState([]);
   const [semesters, setSemesters] = useState([]);
@@ -57,6 +57,8 @@ export default function ActivitiesPage() {
       if (openSem) {
         setForm((prev) => ({ ...prev, semesterId: prev.semesterId || String(openSem.id) }));
       }
+    } catch (err) {
+      addToast(err.message || 'Không thể tải danh sách hoạt động.', 'error');
     } finally {
       setLoading(false);
     }
@@ -172,7 +174,7 @@ export default function ActivitiesPage() {
 
         <div className="flex-row">
           {canParticipate && (
-            <button className="btn btn-secondary" onClick={() => setShowScanner(true)}>
+            <button className="btn btn-primary" onClick={() => setShowScanner(true)}>
               <ScanLine size={16} />
               <span>Quét mã QR điểm danh</span>
             </button>

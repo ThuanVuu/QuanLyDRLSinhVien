@@ -58,7 +58,14 @@ export default function App() {
               }
             />
             <Route path="activities" element={<ActivitiesPage />} />
-            <Route path="checkin" element={<CheckInPage />} />
+            <Route
+              path="checkin"
+              element={
+                <ProtectedRoute roles={['user']}>
+                  <CheckInPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="admin/reviews"
               element={

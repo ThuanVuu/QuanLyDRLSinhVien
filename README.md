@@ -11,13 +11,13 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
   - Mobile Web: Thanh điều hướng dưới cùng (**Mobile Bottom Nav**) hỗ trợ `safe-area-inset` trên iOS, modal trượt kiểu **Bottom Sheet**, nút bấm/ô nhập tối ưu cảm ứng (`>= 44px`, font `16px` chống auto-zoom trên iOS Safari) và hỗ trợ thêm ra màn hình chính (**PWA Manifest**).
 - **Đăng nhập & Đăng ký bảo mật**:
   - Màn hình xác thực căn giữa gọn gàng, thanh đo độ mạnh mật khẩu trực quan, ẩn/hiện mật khẩu và nút điền nhanh tài khoản dùng thử (`Admin`, `Creator`, `Sinh viên`).
-  - Giao tiếp API qua cookie `HttpOnly` (`credentials: 'include'`) kèm header chống CSRF (`X-Requested-With: XMLHttpRequest`).
+  - Giao tiếp API qua cookie `HttpOnly` (`credentials: 'include'`) kết hợp fallback `Authorization: Bearer` (lưu tạm trong `sessionStorage` theo phiên tab) để tương thích mượt với Safari iOS/macOS khi chặn third-party cookie, kèm header chống CSRF (`X-Requested-With: XMLHttpRequest`).
 - **Không gian Sinh viên (`user`)**:
   - Dashboard tổng quan điểm rèn luyện, biểu đồ thanh tiến độ 5 nhóm tiêu chí và lịch sử phiếu điểm.
   - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, lưu nháp hoặc gửi xét duyệt).
   - Trang **Sự kiện & Hoạt động**: Đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
 - **Không gian Creator (`creator`)**:
-  - Xem tổng quan, hồ sơ cá nhân & đổi mật khẩu, không có mục **Tự đánh giá ĐRL** và không có quyền quản trị `/admin/*`.
+  - Xem tổng quan, hồ sơ cá nhân & đổi mật khẩu; không có mục **Tự đánh giá ĐRL**, không đăng ký/quét QR tham gia phong trào như sinh viên và không có quyền quản trị `/admin/*`.
   - Có quyền **Tạo sự kiện mới**, **Lấy / tải / tạo lại mã QR điểm danh** và theo dõi danh sách sinh viên đã quét QR.
 - **Không gian Quản trị viên (`admin`)**:
   - Dashboard thống kê toàn trường, phân bố xếp loại và nhật ký hoạt động gần đây.
