@@ -1,13 +1,22 @@
 import { useState } from 'react';
-import { KeyRound, ShieldCheck, User } from 'lucide-react';
+import { KeyRound, User, Camera, Trash2 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { RoleBadge } from '../components/StatusBadge.jsx';
+import AvatarUploadModal from '../components/AvatarUploadModal.jsx';
 
 export default function ProfilePage() {
-  const { user, addToast } = useAuth();
+  const { user, refreshUser, addToast } = useAuth();
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [saving, setSaving] = useState(false);
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
+
+  const initials = (user?.fullName || 'U')
+    .split(' ')
+    .slice(-2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -30,6 +39,16 @@ export default function ProfilePage() {
     }
   };
 
+  const handleRemoveAvatar = async () => {
+    try {
+      const res = await api.put('/auth/avatar', { avatarUrl: '' });
+      addToast(res.message, 'info');
+      await refreshUser();
+    } catch (err) {
+      addToast(err.message, 'error');
+    }
+  };
+
   return (
     <div className="grid-2">
       <div className="card">
@@ -46,6 +65,71 @@ export default function ProfilePage() {
           <RoleBadge role={user?.role} />
         </div>
 
+        {/* Ảnh đại diện & nút tải lên */}
+        <div
+          className="flex-row mb-4"
+          style={{
+            gap: 16,
+            padding: 14,
+            borderRadius: 14,
+            background: 'var(--bg-canvas)',
+            border: '1px solid var(--border-light)',
+          }}
+        >
+          <div
+            style={{
+              width: 68,
+              height: 68,
+              borderRadius: '50%',
+              overflow: 'hidden',
+              background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)',
+              color: 'var(--primary)',
+              fontWeight: 800,
+              fontSize: '1.2rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              border: '2px solid #ffffff',
+              boxShadow: 'var(--shadow-xs)',
+            }}
+          >
+            {user?.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={user.fullName}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : (
+              initials
+            )}
+          </div>
+
+          <div style={{ flex: 1, minWidth: 160 }}>
+            <div className="fw-700 text-sm">{user?.fullName}</div>
+            <div className="text-xs text-muted mb-2">{user?.studentCode}</div>
+            <div className="flex-row">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setShowAvatarModal(true)}
+              >
+                <Camera size={14} /> Đổi ảnh đại diện
+              </button>
+              {user?.avatarUrl && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleRemoveAvatar}
+                >
+                  <Trash2 size={14} /> Xóa ảnh
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Thông tin tài khoản chỉ đọc (chỉ Admin mới có quyền chỉnh sửa trong Quản lý tài khoản) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {[
             ['Họ và tên', user?.fullName],
@@ -68,13 +152,12 @@ export default function ProfilePage() {
           ))}
         </div>
 
-        <div className="alert alert-info mt-3" style={{ marginBottom: 0 }}>
-          <ShieldCheck size={18} style={{ flexShrink: 0 }} />
-          <span>
-            Phiên làm việc của bạn đang được bảo vệ bằng Cookie <strong>HttpOnly</strong> và mã hóa
-            mật khẩu <strong>bcrypt (12 rounds)</strong>.
-          </span>
-        </div>
+        {user?.role !== 'admin' && (
+          <div className="text-xs text-muted mt-3">
+            * Để chỉnh sửa thông tin cá nhân (họ tên, MSSV, lớp, khoa), vui lòng liên hệ Quản trị
+            viên.
+          </div>
+        )}
       </div>
 
       <div className="card">
@@ -130,6 +213,13 @@ export default function ProfilePage() {
           </button>
         </form>
       </div>
+
+      {showAvatarModal && (
+        <AvatarUploadModal
+          onClose={() => setShowAvatarModal(false)}
+          onSaved={() => refreshUser()}
+        />
+      )}
     </div>
   );
 }

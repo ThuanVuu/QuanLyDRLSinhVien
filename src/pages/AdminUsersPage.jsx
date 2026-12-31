@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { UserPlus, Lock, Unlock, Shield, Search, X } from 'lucide-react';
+import { UserPlus, Lock, Unlock, Search, X, Pencil } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { RoleBadge } from '../components/StatusBadge.jsx';
@@ -11,6 +11,15 @@ export default function AdminUsersPage() {
   const [roleFilter, setRoleFilter] = useState('');
   const [search, setSearch] = useState('');
   const [showCreate, setShowCreate] = useState(false);
+  const [editUser, setEditUser] = useState(null);
+  const [editForm, setEditForm] = useState({
+    fullName: '',
+    studentCode: '',
+    email: '',
+    className: '',
+    faculty: '',
+  });
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const [form, setForm] = useState({
     fullName: '',
@@ -62,6 +71,33 @@ export default function AdminUsersPage() {
       loadUsers();
     } catch (err) {
       addToast(err.message, 'error');
+    }
+  };
+
+  const openEditModal = (u) => {
+    setEditUser(u);
+    setEditForm({
+      fullName: u.full_name || '',
+      studentCode: u.student_code || '',
+      email: u.email || '',
+      className: u.class_name || '',
+      faculty: u.faculty || '',
+    });
+  };
+
+  const handleEditSave = async (e) => {
+    e.preventDefault();
+    if (!editUser) return;
+    setSavingEdit(true);
+    try {
+      const res = await api.put(`/admin/users/${editUser.id}`, editForm);
+      addToast(res.message, 'success');
+      setEditUser(null);
+      loadUsers();
+    } catch (err) {
+      addToast(err.message, 'error');
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -178,12 +214,20 @@ export default function AdminUsersPage() {
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         <div className="flex-row" style={{ justifyContent: 'flex-end' }}>
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => openEditModal(u)}
+                            title="Chỉnh sửa thông tin tài khoản"
+                          >
+                            <Pencil size={14} />
+                            <span>Sửa</span>
+                          </button>
                           <select
                             className="select"
                             disabled={isSelf}
                             value={u.role}
                             onChange={(e) => handleRoleChange(u, e.target.value)}
-                            style={{ width: 140, minHeight: 34, padding: '4px 10px', fontSize: '0.8rem' }}
+                            style={{ width: 135, minHeight: 34, padding: '4px 10px', fontSize: '0.8rem' }}
                             aria-label="Đổi vai trò"
                           >
                             <option value="user">Sinh viên</option>
@@ -350,6 +394,91 @@ export default function AdminUsersPage() {
                 </button>
                 <button type="submit" className="btn btn-primary">
                   Tạo tài khoản
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Admin chỉnh sửa thông tin tài khoản */}
+      {editUser && (
+        <div className="modal-backdrop" onClick={() => setEditUser(null)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <div className="card-title">Chỉnh sửa thông tin tài khoản</div>
+                <div className="text-xs text-muted">
+                  {editUser.full_name} ({editUser.student_code})
+                </div>
+              </div>
+              <button className="btn btn-ghost btn-sm" onClick={() => setEditUser(null)}>
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleEditSave}>
+              <div className="modal-body">
+                <div className="grid-2" style={{ gap: 12 }}>
+                  <div className="form-group">
+                    <label className="form-label">Họ và tên *</label>
+                    <input
+                      className="input"
+                      required
+                      value={editForm.fullName}
+                      onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Mã số SV / Cán bộ *</label>
+                    <input
+                      className="input"
+                      required
+                      value={editForm.studentCode}
+                      onChange={(e) => setEditForm({ ...editForm, studentCode: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Email *</label>
+                  <input
+                    type="email"
+                    className="input"
+                    required
+                    value={editForm.email}
+                    onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  />
+                </div>
+
+                <div className="grid-2" style={{ gap: 12 }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Lớp / Phòng ban</label>
+                    <input
+                      className="input"
+                      value={editForm.className}
+                      onChange={(e) => setEditForm({ ...editForm, className: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Khoa / Đơn vị</label>
+                    <input
+                      className="input"
+                      value={editForm.faculty}
+                      onChange={(e) => setEditForm({ ...editForm, faculty: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setEditUser(null)}
+                >
+                  Hủy
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={savingEdit}>
+                  {savingEdit ? 'Đang lưu...' : 'Lưu thay đổi'}
                 </button>
               </div>
             </form>

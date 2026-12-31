@@ -182,6 +182,18 @@ a {
   border-radius: 12px;
   background: var(--bg-canvas);
   border: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.user-mini-card:hover {
+  background: var(--bg-accent-soft);
+  border-color: #bfdbfe;
+}
+
+.user-mini-card.active {
+  background: var(--bg-accent-soft);
+  border-color: var(--primary);
 }
 
 .avatar-circle {

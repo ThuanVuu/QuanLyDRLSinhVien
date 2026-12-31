@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Send, AlertCircle, CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -17,6 +17,8 @@ function classifyLocal(total) {
 export default function SelfEvaluationPage() {
   const { addToast } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const querySemesterId = searchParams.get('semesterId');
 
   const [criteria, setCriteria] = useState([]);
   const [semesters, setSemesters] = useState([]);
@@ -46,7 +48,11 @@ export default function SelfEvaluationPage() {
       setSemesters(sRes.semesters || []);
       setMyEvaluations(eRes.evaluations || []);
 
-      const openSem = (sRes.semesters || []).find((s) => s.status === 'open') || sRes.semesters?.[0];
+      const fromQuery = querySemesterId
+        ? (sRes.semesters || []).find((s) => String(s.id) === String(querySemesterId))
+        : null;
+      const openSem =
+        fromQuery || (sRes.semesters || []).find((s) => s.status === 'open') || sRes.semesters?.[0];
       if (openSem && !selectedSemId) {
         setSelectedSemId(String(openSem.id));
       }
@@ -273,6 +279,16 @@ export default function SelfEvaluationPage() {
             </div>
           )}
         </div>
+
+        {currentEval?.status === 'submitted' && (
+          <div className="alert alert-warning mt-3" style={{ marginBottom: 0 }}>
+            <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+            <div>
+              <strong>Phiếu đang đợi xét duyệt.</strong> Bạn vẫn có thể chỉnh sửa trực tiếp các mục
+              bên dưới và bấm <strong>Gửi xét duyệt</strong> lại trước khi quản trị viên phê duyệt.
+            </div>
+          </div>
+        )}
 
         {currentEval?.status === 'rejected' && currentEval.admin_note && (
           <div className="alert alert-warning mt-3" style={{ marginBottom: 0 }}>

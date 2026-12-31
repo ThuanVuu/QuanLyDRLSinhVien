@@ -11,6 +11,8 @@ import {
   Calendar,
   MapPin,
   ShieldAlert,
+  AlertTriangle,
+  Pencil,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -47,8 +49,9 @@ function StudentDashboard() {
     );
   }
 
-  const latest = evaluations[0];
   const approvedList = evaluations.filter((e) => e.status === 'approved');
+  const latestApproved = approvedList[0] || null;
+  const pendingEvals = evaluations.filter((e) => e.status === 'submitted');
   const avgScore =
     approvedList.length > 0
       ? (approvedList.reduce((acc, e) => acc + (e.final_total || 0), 0) / approvedList.length).toFixed(1)
@@ -58,6 +61,46 @@ function StudentDashboard() {
 
   return (
     <div>
+      {/* Thông báo warning cố định nếu có phiếu đang đợi xét duyệt */}
+      {user?.role === 'user' && pendingEvals.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
+          {pendingEvals.map((ev) => (
+            <div
+              key={ev.id}
+              className="alert alert-warning"
+              style={{
+                marginBottom: 0,
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 12,
+                padding: '14px 16px',
+              }}
+            >
+              <div className="flex-row" style={{ alignItems: 'flex-start', gap: 10 }}>
+                <AlertTriangle size={20} style={{ flexShrink: 0, marginTop: 1 }} />
+                <div>
+                  <div className="fw-700" style={{ fontSize: '0.92rem' }}>
+                    Phiếu điểm rèn luyện {ev.semester_name} đang đợi xét duyệt
+                  </div>
+                  <div className="text-xs" style={{ marginTop: 2 }}>
+                    Điểm tự chấm hiện tại: <strong>{ev.self_total}/100</strong>. Bạn vẫn có thể
+                    chỉnh sửa phiếu trong thời gian chờ quản trị viên phê duyệt.
+                  </div>
+                </div>
+              </div>
+              <Link
+                to={`/self-evaluation?semesterId=${ev.semester_id}`}
+                className="btn btn-secondary btn-sm"
+                style={{ background: '#ffffff', borderColor: '#fcd34d', color: '#92400e' }}
+              >
+                <Pencil size={14} /> Chỉnh sửa phiếu
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="flex-between mb-4">
         <div>
           <h2 style={{ fontSize: '1.3rem', fontWeight: 800 }}>Xin chào, {user?.fullName}</h2>
@@ -84,9 +127,11 @@ function StudentDashboard() {
           <div>
             <div className="kpi-label">Điểm học kỳ gần nhất</div>
             <div className="kpi-value">
-              {latest ? `${latest.final_total ?? latest.self_total}/100` : '—'}
+              {latestApproved ? `${latestApproved.final_total}/100` : '—'}
             </div>
-            <div className="kpi-hint">{latest ? latest.semester_name : 'Chưa có phiếu điểm'}</div>
+            <div className="kpi-hint">
+              {latestApproved ? latestApproved.semester_name : 'Chưa có học kỳ được duyệt'}
+            </div>
           </div>
           <div className="kpi-icon blue">
             <Award size={20} />
@@ -97,10 +142,10 @@ function StudentDashboard() {
           <div>
             <div className="kpi-label">Xếp loại gần nhất</div>
             <div style={{ marginTop: 6 }}>
-              <ClassificationBadge classification={latest?.classification} />
+              <ClassificationBadge classification={latestApproved?.classification} />
             </div>
             <div className="kpi-hint" style={{ marginTop: 8 }}>
-              {latest ? <EvaluationStatusBadge status={latest.status} /> : 'Chưa nộp phiếu'}
+              {latestApproved ? latestApproved.semester_name : 'Chưa có xếp loại chính thức'}
             </div>
           </div>
           <div className="kpi-icon emerald">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   ClipboardCheck,
@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   X,
+  ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { RoleBadge } from './StatusBadge.jsx';
@@ -135,17 +136,26 @@ export default function Layout() {
               </NavLink>
             </>
           )}
-
-          <div className="nav-section-label">Tài khoản</div>
-          <NavLink to="/profile" className="nav-link" onClick={closeMobile}>
-            <UserCircle size={18} />
-            <span>Hồ sơ & Mật khẩu</span>
-          </NavLink>
         </nav>
 
         <div className="sidebar-footer">
-          <div className="user-mini-card">
-            <div className="avatar-circle">{initials}</div>
+          <Link
+            to="/profile"
+            onClick={closeMobile}
+            className={`user-mini-card ${location.pathname === '/profile' ? 'active' : ''}`}
+            title="Mở trang Hồ sơ & Mật khẩu"
+          >
+            <div className="avatar-circle" style={{ overflow: 'hidden' }}>
+              {user?.avatarUrl ? (
+                <img
+                  src={user.avatarUrl}
+                  alt={user.fullName}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              ) : (
+                initials
+              )}
+            </div>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div
                 style={{
@@ -160,7 +170,8 @@ export default function Layout() {
               </div>
               <div className="text-xs text-muted">{user?.studentCode}</div>
             </div>
-          </div>
+            <ChevronRight size={16} color="#94a3b8" style={{ flexShrink: 0 }} />
+          </Link>
           <button
             className="btn btn-secondary"
             onClick={logout}

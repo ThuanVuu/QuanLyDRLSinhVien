@@ -23,7 +23,7 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
   - Dashboard thống kê toàn trường, phân bố xếp loại và nhật ký hoạt động gần đây.
   - **Tạo sự kiện, Cấp mã QR & Đối chiếu điểm danh**: Xem ảnh QR lớn, tải ảnh PNG, sao chép link điểm danh, tạo lại mã QR mới, tải danh sách sinh viên (.XLSX / .CSV) và **tải tệp CSV / Excel / link Google Sheets lên đối chiếu điểm danh** (tự động cộng điểm DRL và kiểm tra chặt cột thiếu/dư).
   - **Xét duyệt phiếu điểm & Học kỳ**: Lọc theo học kỳ/trạng thái, xem minh chứng, điều chỉnh điểm duyệt, phê duyệt hoặc gửi yêu cầu chỉnh sửa; mở/đóng đợt đánh giá.
-  - **Quản lý tài khoản & Phân quyền**: Tạo tài khoản, đổi vai trò (`Sinh viên` / `Creator` / `Quản trị viên`), khóa hoặc mở khóa tài khoản.
+  - **Quản lý tài khoản & Phân quyền**: Tạo tài khoản, **chỉnh sửa thông tin tài khoản** (chỉ `admin`), đổi vai trò (`Sinh viên` / `Creator` / `Quản trị viên`), khóa hoặc mở khóa tài khoản.
   - **Nhật ký bảo mật**: Theo dõi lịch sử đăng nhập, thay đổi quyền, duyệt điểm và điểm danh QR.
 
 ---
@@ -41,6 +41,7 @@ frontend/
 │   │   └── client.js             # Fetch wrapper (credentials: include + CSRF header)
 │   ├── components/
 │   │   ├── AttendanceImportModal.jsx # Modal đối chiếu điểm danh CSV/Excel/Google Sheets (tự đóng & hiện banner thống kê khi thành công, giữ mở báo lỗi chi tiết khi sai cột)
+│   │   ├── AvatarUploadModal.jsx # Tải ảnh đại diện có placeholder xem trước, kéo căn vị trí, thu phóng & xoay trước khi xác nhận
 │   │   ├── Layout.jsx            # Sidebar Desktop + Mobile Bottom Nav
 │   │   ├── ProtectedRoute.jsx    # Bảo vệ route theo đăng nhập & vai trò
 │   │   ├── QrScannerModal.jsx    # Quét mã QR bằng camera (html5-qrcode) + nhập tay
