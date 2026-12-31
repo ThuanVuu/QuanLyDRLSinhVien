@@ -382,3 +382,258 @@ export async function parseSpreadsheetFile(file) {
 
   return { headers, rows };
 }
+
+const DRL_EXPORT_COLUMNS = [
+  'STT',
+  'MSSV',
+  'Họ và tên',
+  'Email',
+  'Lớp',
+  'Khoa',
+  'Nhóm 1 (Học tập)',
+  'Nhóm 2 (Nội quy)',
+  'Nhóm 3 (Hoạt động)',
+  'Nhóm 4 (Cộng đồng)',
+  'Nhóm 5 (Cán bộ)',
+  'Điểm tự chấm',
+  'Điểm chính thức',
+  'Xếp loại',
+  'Trạng thái duyệt',
+  'Ghi chú quản trị',
+];
+
+function getClassificationStyle(classification) {
+  switch (classification) {
+    case 'Xuất sắc':
+      return { bg: 'ECFDF5', fg: '047857' };
+    case 'Tốt':
+      return { bg: 'EFF6FF', fg: '1D4ED8' };
+    case 'Khá':
+      return { bg: 'F5F3FF', fg: '6D28D9' };
+    case 'Trung bình':
+      return { bg: 'FFFBEB', fg: 'B45309' };
+    case 'Yếu':
+    case 'Kém':
+      return { bg: 'FEF2F2', fg: 'B91C1C' };
+    default:
+      return { bg: 'F1F5F9', fg: '64748B' };
+  }
+}
+
+function getStatusStyle(status) {
+  switch (status) {
+    case 'approved':
+      return { bg: 'ECFDF5', fg: '047857' };
+    case 'submitted':
+      return { bg: 'FFFBEB', fg: 'B45309' };
+    case 'rejected':
+      return { bg: 'FEF2F2', fg: 'B91C1C' };
+    default:
+      return { bg: 'F8FAFC', fg: '64748B' };
+  }
+}
+
+function buildDrlRowsArray(rows) {
+  return (rows || []).map((r, idx) => [
+    r.stt ?? idx + 1,
+    r.student_code || '',
+    r.full_name || '',
+    r.email || '',
+    r.class_name || '',
+    r.faculty || '',
+    r.group1 ?? '—',
+    r.group2 ?? '—',
+    r.group3 ?? '—',
+    r.group4 ?? '—',
+    r.group5 ?? '—',
+    r.self_total ?? '—',
+    r.final_total ?? '—',
+    r.classification || 'Chưa xếp loại',
+    r.status_label || 'Chưa đánh giá',
+    r.admin_note || '',
+  ]);
+}
+
+/**
+ * Xuất bảng tổng hợp Điểm Rèn Luyện toàn bộ sinh viên ra file Excel (.xlsx) định dạng đẹp.
+ */
+export function exportStudentsDrlExcel(semester, summary, rows) {
+  const dataRows = buildDrlRowsArray(rows);
+  const nowStr = new Date().toLocaleString('vi-VN');
+  const semName = semester?.name || 'Tất cả học kỳ';
+  const semCode = (semester?.code || 'all').replace(/[^A-Za-z0-9_-]/g, '-');
+
+  const metaLine = `Học kỳ: ${semName}  |  Tổng SV: ${summary?.totalStudents ?? dataRows.length}  |  Đã duyệt: ${summary?.approved ?? 0}  |  Chờ duyệt: ${summary?.submitted ?? 0}  |  Điểm TB đã duyệt: ${summary?.avgScore ?? 0}  |  Ngày xuất: ${nowStr}`;
+
+  const aoa = [
+    ['TRƯỜNG CAO ĐẲNG KINH TẾ TP.HCM (HCE)'],
+    ['BẢNG TỔNG HỢP ĐIỂM RÈN LUYỆN TOÀN BỘ SINH VIÊN'],
+    [metaLine],
+    [],
+    DRL_EXPORT_COLUMNS,
+    ...dataRows,
+  ];
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const lastCol = DRL_EXPORT_COLUMNS.length - 1;
+
+  ws['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: lastCol } },
+    { s: { r: 2, c: 0 }, e: { r: 2, c: lastCol } },
+  ];
+
+  ws['!cols'] = [
+    { wch: 6 },  // STT
+    { wch: 14 }, // MSSV
+    { wch: 25 }, // Họ và tên
+    { wch: 28 }, // Email
+    { wch: 14 }, // Lớp
+    { wch: 22 }, // Khoa
+    { wch: 12 }, // Nhóm 1
+    { wch: 12 }, // Nhóm 2
+    { wch: 13 }, // Nhóm 3
+    { wch: 13 }, // Nhóm 4
+    { wch: 12 }, // Nhóm 5
+    { wch: 13 }, // Tự chấm
+    { wch: 14 }, // Chính thức
+    { wch: 15 }, // Xếp loại
+    { wch: 18 }, // Trạng thái
+    { wch: 28 }, // Ghi chú
+  ];
+
+  ws['!rows'] = [
+    { hpt: 30 },
+    { hpt: 25 },
+    { hpt: 22 },
+    { hpt: 10 },
+    { hpt: 32 },
+    ...dataRows.map(() => ({ hpt: 24 })),
+  ];
+
+  if (ws.A1) {
+    ws.A1.s = {
+      font: { name: 'Arial', sz: 14, bold: true, color: { rgb: '991B1B' } },
+      fill: { fgColor: { rgb: 'FEF2F2' } },
+      alignment: { horizontal: 'center', vertical: 'center' },
+    };
+  }
+  if (ws.A2) {
+    ws.A2.s = {
+      font: { name: 'Arial', sz: 12, bold: true, color: { rgb: '0F172A' } },
+      fill: { fgColor: { rgb: 'F8FAFC' } },
+      alignment: { horizontal: 'center', vertical: 'center' },
+    };
+  }
+  if (ws.A3) {
+    ws.A3.s = {
+      font: { name: 'Arial', sz: 10, italic: true, color: { rgb: '475569' } },
+      fill: { fgColor: { rgb: 'F8FAFC' } },
+      alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+    };
+  }
+
+  for (let c = 0; c <= lastCol; c++) {
+    const addr = XLSX.utils.encode_cell({ r: 4, c });
+    if (ws[addr]) {
+      ws[addr].s = {
+        font: { name: 'Arial', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+        fill: { fgColor: { rgb: '1D4ED8' } },
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+        border: {
+          top: { style: 'thin', color: { rgb: '1E40AF' } },
+          bottom: { style: 'medium', color: { rgb: '1E3A8A' } },
+          left: { style: 'thin', color: { rgb: '3B82F6' } },
+          right: { style: 'thin', color: { rgb: '3B82F6' } },
+        },
+      };
+    }
+  }
+
+  for (let i = 0; i < dataRows.length; i++) {
+    const r = 5 + i;
+    const rawItem = rows[i] || {};
+    const baseFill = i % 2 === 1 ? 'F8FAFC' : 'FFFFFF';
+    const clsStyle = getClassificationStyle(rawItem.classification);
+    const stStyle = getStatusStyle(rawItem.status);
+
+    for (let c = 0; c <= lastCol; c++) {
+      const addr = XLSX.utils.encode_cell({ r, c });
+      if (!ws[addr]) continue;
+
+      const isCenter = c === 0 || c === 1 || c === 4 || (c >= 6 && c <= 14);
+      const isFinalScore = c === 12;
+      const isClassification = c === 13;
+      const isStatus = c === 14;
+
+      let fillRgb = baseFill;
+      let fontColor = '0F172A';
+      let bold = false;
+
+      if (isFinalScore && rawItem.final_total !== null && rawItem.final_total !== undefined) {
+        fontColor = '047857';
+        bold = true;
+      } else if (isClassification) {
+        fillRgb = clsStyle.bg;
+        fontColor = clsStyle.fg;
+        bold = true;
+      } else if (isStatus) {
+        fillRgb = stStyle.bg;
+        fontColor = stStyle.fg;
+        bold = true;
+      }
+
+      ws[addr].s = {
+        font: { name: 'Arial', sz: 10, bold, color: { rgb: fontColor } },
+        fill: { fgColor: { rgb: fillRgb } },
+        alignment: {
+          horizontal: isCenter ? 'center' : 'left',
+          vertical: 'center',
+          wrapText: c === 15,
+        },
+        border: THIN_BORDER,
+      };
+    }
+  }
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'BangDiemRenLuyen');
+  const xlsxBuf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([xlsxBuf], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `bang-diem-ren-luyen-${semCode}.xlsx`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Xuất bảng tổng hợp Điểm Rèn Luyện toàn bộ sinh viên ra file CSV (UTF-8 BOM).
+ */
+export function exportStudentsDrlCsv(semester, rows) {
+  const escapeCsv = (val) => {
+    const s = String(val ?? '');
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const semCode = (semester?.code || 'all').replace(/[^A-Za-z0-9_-]/g, '-');
+  const dataRows = buildDrlRowsArray(rows);
+  const lines = [
+    DRL_EXPORT_COLUMNS.map(escapeCsv).join(','),
+    ...dataRows.map((row) => row.map(escapeCsv).join(',')),
+  ];
+  const csv = `\uFEFF${lines.join('\r\n')}`;
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `bang-diem-ren-luyen-${semCode}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}

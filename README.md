@@ -22,7 +22,7 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
   - Không có mục **Tự đánh giá ĐRL**, không đăng ký/quét QR tham gia phong trào như sinh viên và không có quyền quản trị `/admin/*`.
   - Có quyền **Tạo / Chỉnh sửa / Xóa sự kiện**, **Lấy / tải / tạo lại mã QR điểm danh**, **đối chiếu điểm danh (Excel / CSV / Google Sheets)** và xem / tải **danh sách sinh viên đăng ký (.XLSX có checkbox tick trực tiếp / .CSV)**.
 - **Không gian Quản trị viên (`admin`)**:
-  - Dashboard thống kê toàn trường, **đồ thị đường phân bố số lượng sinh viên theo từng xếp loại ĐRL** và nhật ký hoạt động gần đây (hiển thị theo giờ Việt Nam).
+  - Dashboard thống kê toàn trường, **đồ thị đường phân bố số lượng sinh viên theo từng xếp loại ĐRL**, **xuất bảng tổng hợp ĐRL toàn bộ sinh viên ra file Excel (`.XLSX` định dạng đẹp) & `.CSV`** và nhật ký hoạt động gần đây (hiển thị theo giờ Việt Nam).
   - **Quản lý sự kiện, Cấp mã QR & Đối chiếu điểm danh**: Tạo / chỉnh sửa / xóa sự kiện, xem & tải ảnh QR PNG, sao chép link điểm danh, tạo lại mã QR mới, **tải tệp CSV / Excel / link Google Sheets lên đối chiếu điểm danh** và tải danh sách sinh viên (.XLSX / .CSV).
   - **Xét duyệt phiếu điểm & Học kỳ**: Chỉ hiển thị phiếu đã gửi xét duyệt (ẩn bản nháp); khóa không cho sinh viên nộp lại sau khi đã phê duyệt; mở/đóng đợt đánh giá.
   - **Quản lý tài khoản & Phân quyền**: Tạo tài khoản, **chỉnh sửa thông tin tài khoản** (chỉ `admin`), đổi vai trò (`Sinh viên` / `Ban tổ chức` / `Quản trị viên`), khóa hoặc mở khóa tài khoản.

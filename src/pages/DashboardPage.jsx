@@ -18,11 +18,14 @@ import {
   UserCheck,
   UserX,
   Plus,
+  FileSpreadsheet,
+  Download,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ClassificationBadge, EvaluationStatusBadge } from '../components/StatusBadge.jsx';
 import { formatEventDate } from '../utils/dateFormat.js';
+import { exportStudentsDrlExcel, exportStudentsDrlCsv } from '../utils/excelExport.js';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -706,9 +709,11 @@ function StudentDashboard() {
 }
 
 function AdminDashboard() {
+  const { addToast } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState('');
+  const [exportingType, setExportingType] = useState('');
 
   useEffect(() => {
     api
@@ -717,6 +722,32 @@ function AdminDashboard() {
       .catch((err) => setLoadErr(err?.message || 'Không thể tải dữ liệu thống kê.'))
       .finally(() => setLoading(false));
   }, []);
+
+  const handleExportDrl = async (format) => {
+    if (exportingType) return;
+    setExportingType(format);
+    try {
+      const qs = data?.semester?.id ? `?semesterId=${data.semester.id}` : '';
+      const res = await api.get(`/admin/drl-export${qs}`);
+      if (format === 'xlsx') {
+        exportStudentsDrlExcel(res.semester, res.summary, res.rows || []);
+        addToast(
+          `Đã xuất file Excel (.xlsx) điểm rèn luyện của ${res.rows?.length || 0} sinh viên!`,
+          'success'
+        );
+      } else {
+        exportStudentsDrlCsv(res.semester, res.rows || []);
+        addToast(
+          `Đã xuất file CSV (.csv) điểm rèn luyện của ${res.rows?.length || 0} sinh viên!`,
+          'success'
+        );
+      }
+    } catch (err) {
+      addToast(err?.message || 'Không thể xuất danh sách điểm rèn luyện.', 'error');
+    } finally {
+      setExportingType('');
+    }
+  };
 
   if (loading) {
     return (
@@ -751,10 +782,32 @@ function AdminDashboard() {
             Học kỳ đang theo dõi: <strong>{semester?.name || 'Chưa có'}</strong>
           </p>
         </div>
-        <Link to="/admin/reviews" className="btn btn-primary">
-          <span>Duyệt phiếu chờ ({stats.submitted})</span>
-          <ArrowRight size={16} />
-        </Link>
+        <div className="flex-row">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={Boolean(exportingType)}
+            onClick={() => handleExportDrl('xlsx')}
+            title="Xuất bảng điểm rèn luyện toàn bộ sinh viên dạng Excel định dạng đẹp"
+          >
+            <FileSpreadsheet size={16} color="#059669" />
+            <span>{exportingType === 'xlsx' ? 'Đang xuất...' : 'Xuất .XLSX'}</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={Boolean(exportingType)}
+            onClick={() => handleExportDrl('csv')}
+            title="Xuất bảng điểm rèn luyện toàn bộ sinh viên dạng CSV (UTF-8)"
+          >
+            <Download size={16} />
+            <span>{exportingType === 'csv' ? 'Đang xuất...' : 'Xuất .CSV'}</span>
+          </button>
+          <Link to="/admin/reviews" className="btn btn-primary">
+            <span>Duyệt phiếu chờ ({stats.submitted})</span>
+            <ArrowRight size={16} />
+          </Link>
+        </div>
       </div>
 
       <div className="kpi-grid">
