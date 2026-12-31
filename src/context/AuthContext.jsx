@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { api, setSessionToken, clearSessionToken } from '../api/client.js';
+import { api, getSessionToken, setSessionToken, clearSessionToken } from '../api/client.js';
 
 const AuthContext = createContext(null);
 
@@ -17,8 +17,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   const refreshUser = useCallback(async () => {
+    const hasLocalToken = Boolean(getSessionToken());
     try {
-      const res = await api.get('/auth/me');
+      // Nếu chưa có token phiên cục bộ, chỉ đợi tối đa 3.5s để tránh màn hình trắng khi Render đang cold-start
+      const res = await api.get('/auth/me', { timeoutMs: hasLocalToken ? 10000 : 3500 });
       setUser(res.user);
     } catch {
       setUser(null);

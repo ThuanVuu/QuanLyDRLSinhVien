@@ -33,13 +33,17 @@ export function clearSessionToken() {
 }
 
 export async function apiRequest(path, options = {}) {
-  const { method = 'GET', body, headers = {} } = options;
+  const { method = 'GET', body, headers = {}, timeoutMs = 0 } = options;
   const token = getSessionToken();
+
+  const controller = timeoutMs > 0 ? new AbortController() : null;
+  const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
   const config = {
     method,
     credentials: 'include',
     cache: 'no-store',
+    ...(controller ? { signal: controller.signal } : {}),
     headers: {
       'X-Requested-With': 'XMLHttpRequest',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -52,7 +56,20 @@ export async function apiRequest(path, options = {}) {
     config.body = JSON.stringify(body);
   }
 
-  const response = await fetch(`${API_BASE}${path}`, config);
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, config);
+  } catch (fetchErr) {
+    if (fetchErr?.name === 'AbortError') {
+      const timeoutError = new Error('Máy chủ đang khởi động hoặc phản hồi chậm. Vui lòng thử lại.');
+      timeoutError.code = 'TIMEOUT';
+      throw timeoutError;
+    }
+    throw fetchErr;
+  } finally {
+    if (timerId) clearTimeout(timerId);
+  }
+
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
@@ -69,9 +86,9 @@ export async function apiRequest(path, options = {}) {
 }
 
 export const api = {
-  get: (path) => apiRequest(path, { method: 'GET' }),
-  post: (path, body) => apiRequest(path, { method: 'POST', body }),
-  put: (path, body) => apiRequest(path, { method: 'PUT', body }),
-  patch: (path, body) => apiRequest(path, { method: 'PATCH', body }),
-  delete: (path) => apiRequest(path, { method: 'DELETE' }),
+  get: (path, options) => apiRequest(path, { ...options, method: 'GET' }),
+  post: (path, body, options) => apiRequest(path, { ...options, method: 'POST', body }),
+  put: (path, body, options) => apiRequest(path, { ...options, method: 'PUT', body }),
+  patch: (path, body, options) => apiRequest(path, { ...options, method: 'PATCH', body }),
+  delete: (path, options) => apiRequest(path, { ...options, method: 'DELETE' }),
 };
