@@ -19,6 +19,7 @@ import {
   Pencil,
   Trash2,
   AlertTriangle,
+  Lock,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -40,6 +41,8 @@ export default function ActivitiesPage() {
   const [savingForm, setSavingForm] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [closeTarget, setCloseTarget] = useState(null);
+  const [closingAttendance, setClosingAttendance] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
 
   // Modal hiển thị mã QR (chỉ creator và admin)
@@ -253,6 +256,21 @@ export default function ActivitiesPage() {
     }
   };
 
+  const handleConfirmCloseAttendance = async () => {
+    if (!closeTarget) return;
+    setClosingAttendance(true);
+    try {
+      const res = await api.post(`/activities/${closeTarget.id}/close-attendance`);
+      addToast(res.message, 'success');
+      setCloseTarget(null);
+      await loadData();
+    } catch (err) {
+      addToast(err.message, 'error');
+    } finally {
+      setClosingAttendance(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="empty-state">
@@ -430,7 +448,14 @@ export default function ActivitiesPage() {
                 className={`card activity-card group-${act.criterion_group || 1}`}
               >
                 <div className="flex-between mb-2">
-                  <span className="badge badge-blue">Nhóm tiêu chí {act.criterion_group}</span>
+                  <div className="flex-row" style={{ gap: 6 }}>
+                    <span className="badge badge-blue">Nhóm tiêu chí {act.criterion_group}</span>
+                    {act.attendance_closed && (
+                      <span className="badge badge-slate">
+                        <Lock size={11} /> Đã chốt điểm danh
+                      </span>
+                    )}
+                  </div>
                   <div className="flex-row" style={{ gap: 6 }}>
                     <span className="badge badge-emerald">+{act.points} điểm</span>
                     {canManageEvents && (
@@ -504,15 +529,26 @@ export default function ActivitiesPage() {
                 {/* Nút lấy mã QR, danh sách SV & đối chiếu điểm danh — chỉ hiển thị cho creator & admin */}
                 {canManageEvents && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <button
-                      className="btn btn-secondary"
-                      style={{ width: '100%' }}
-                      disabled={qrLoading}
-                      onClick={() => openQrModal(act.id)}
-                    >
-                      <QrCode size={16} />
-                      <span>Lấy mã QR điểm danh</span>
-                    </button>
+                    {act.attendance_closed ? (
+                      <button
+                        className="btn btn-secondary"
+                        style={{ width: '100%' }}
+                        disabled
+                      >
+                        <Lock size={15} />
+                        <span>Đã chốt điểm danh (Khóa QR)</span>
+                      </button>
+                    ) : (
+                      <button
+                        className="btn btn-secondary"
+                        style={{ width: '100%' }}
+                        disabled={qrLoading}
+                        onClick={() => openQrModal(act.id)}
+                      >
+                        <QrCode size={16} />
+                        <span>Lấy mã QR điểm danh</span>
+                      </button>
+                    )}
                     <button
                       className="btn btn-primary"
                       style={{ width: '100%' }}
@@ -530,10 +566,25 @@ export default function ActivitiesPage() {
                       <FileSpreadsheet size={16} />
                       <span>Danh sách SV đăng ký ({act.registered_count})</span>
                     </button>
+                    {!act.attendance_closed && (
+                      <button
+                        className="btn btn-secondary"
+                        style={{
+                          width: '100%',
+                          borderColor: '#fed7aa',
+                          color: '#c2410c',
+                          background: '#fff7ed',
+                        }}
+                        onClick={() => setCloseTarget(act)}
+                      >
+                        <Lock size={15} />
+                        <span>Chốt điểm danh</span>
+                      </button>
+                    )}
                   </div>
                 )}
 
-                {/* Khu vực hành động cho Sinh viên & Creator */}
+                {/* Khu vực hành động cho Sinh viên */}
                 {canParticipate && (
                   isCompleted ? (
                     <div
@@ -555,6 +606,24 @@ export default function ActivitiesPage() {
                         <Award size={15} /> Đã hoàn tất sự kiện
                       </span>
                       <span>+{act.my_points_awarded || act.points}đ</span>
+                    </div>
+                  ) : act.attendance_closed ? (
+                    <div
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: 10,
+                        background: '#f8fafc',
+                        border: '1px solid #e2e8f0',
+                        color: '#64748b',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 7,
+                        fontSize: '0.82rem',
+                        fontWeight: 700,
+                      }}
+                    >
+                      <Lock size={14} /> Sự kiện đã chốt điểm danh
                     </div>
                   ) : act.my_status === 'registered' ? (
                     <div className="flex-between">
@@ -816,6 +885,105 @@ export default function ActivitiesPage() {
               >
                 <Trash2 size={15} />
                 <span>{deleting ? 'Đang xóa...' : 'Xác nhận xóa'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal xác nhận chốt điểm danh (Creator / Admin) */}
+      {closeTarget && (
+        <div
+          className="modal-backdrop"
+          onClick={() => !closingAttendance && setCloseTarget(null)}
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="card-title flex-row" style={{ gap: 8, color: '#c2410c' }}>
+                <Lock size={18} />
+                <span>Xác nhận chốt điểm danh</span>
+              </div>
+              <button
+                className="btn btn-ghost btn-sm"
+                disabled={closingAttendance}
+                onClick={() => setCloseTarget(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <p className="text-sm" style={{ marginBottom: 12 }}>
+                Bạn có chắc chắn muốn chốt điểm danh cho sự kiện{' '}
+                <strong>“{closeTarget.title}”</strong> không?
+              </p>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: 10,
+                  marginBottom: 14,
+                }}
+              >
+                <div
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 12,
+                    background: '#f8fafc',
+                    border: '1px solid var(--border-light)',
+                  }}
+                >
+                  <div className="text-xs text-muted">Đã điểm danh</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#059669' }}>
+                    {closeTarget.attended_count || 0} SV
+                  </div>
+                </div>
+                <div
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 12,
+                    background: '#f8fafc',
+                    border: '1px solid var(--border-light)',
+                  }}
+                >
+                  <div className="text-xs text-muted">Tổng đăng ký</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    {closeTarget.registered_count || 0} SV
+                  </div>
+                </div>
+              </div>
+
+              <div className="alert alert-warning" style={{ marginBottom: 0 }}>
+                <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                <div className="text-xs">
+                  Sau khi chốt điểm danh, mã QR sẽ bị vô hiệu hóa và sinh viên{' '}
+                  <strong>không thể quét mã điểm danh hoặc đăng ký thêm</strong> vào sự kiện này.
+                </div>
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={closingAttendance}
+                onClick={() => setCloseTarget(null)}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                style={{
+                  background: 'linear-gradient(135deg, #ea580c 0%, #c2410c 100%)',
+                  boxShadow: '0 6px 14px rgba(194, 65, 12, 0.25)',
+                }}
+                disabled={closingAttendance}
+                onClick={handleConfirmCloseAttendance}
+              >
+                <Lock size={15} />
+                <span>
+                  {closingAttendance ? 'Đang chốt...' : 'Xác nhận chốt điểm danh'}
+                </span>
               </button>
             </div>
           </div>

@@ -13,7 +13,7 @@ import {
   ShieldAlert,
   AlertTriangle,
   Pencil,
-  QrCode,
+  Lock,
   Sparkles,
   UserCheck,
   UserX,
@@ -39,12 +39,226 @@ export default function DashboardPage() {
 }
 
 const CRITERION_SHORT_NAMES = {
-  1: 'Nhóm 1: Ý thức học tập',
-  2: 'Nhóm 2: Nội quy & quy chế',
-  3: 'Nhóm 3: Chính trị, VH-VN, TDTT',
-  4: 'Nhóm 4: Quan hệ cộng đồng',
-  5: 'Nhóm 5: Cán bộ lớp & thành tích',
+  1: 'Ý thức học tập',
+  2: 'Nội quy & quy chế',
+  3: 'Chính trị, VH-VN, TDTT',
+  4: 'Quan hệ cộng đồng',
+  5: 'Cán bộ lớp & thành tích',
 };
+
+const CLASSIFICATION_COLORS = {
+  'Xuất sắc': '#059669',
+  'Tốt': '#2563eb',
+  'Khá': '#7c3aed',
+  'Trung bình': '#d97706',
+  'Yếu': '#ea580c',
+  'Kém': '#dc2626',
+};
+
+function getLogAccent(action = '') {
+  const up = String(action).toUpperCase();
+  if (up.includes('FAIL') || up.includes('LOCK') || up.includes('REJECT') || up.includes('DELETE')) {
+    return { accent: 'accent-rose', badge: 'badge-rose' };
+  }
+  if (up.includes('APPROVE') || up.includes('SUCCESS') || up.includes('REGISTER') || up.includes('CREATE')) {
+    return { accent: 'accent-emerald', badge: 'badge-emerald' };
+  }
+  if (up.includes('ROLE') || up.includes('PASSWORD') || up.includes('UPDATE') || up.includes('CLOSE')) {
+    return { accent: 'accent-violet', badge: 'badge-violet' };
+  }
+  return { accent: 'accent-g1', badge: 'badge-blue' };
+}
+
+function EventProgressCard({ activities, todayIso }) {
+  return (
+    <div className="card">
+      <div className="card-header">
+        <div>
+          <div className="card-title">Tiến độ đăng ký & điểm danh sự kiện</div>
+          <div className="card-subtitle">
+            Theo dõi lượng tham gia, trạng thái chốt QR và tỷ lệ hoàn tất từng hoạt động
+          </div>
+        </div>
+        <Link to="/activities" className="btn btn-secondary btn-sm">
+          Quản lý tất cả
+        </Link>
+      </div>
+
+      {activities.length === 0 ? (
+        <div
+          style={{
+            border: '1.5px dashed var(--border-light)',
+            borderRadius: 16,
+            background: '#fafcff',
+            padding: '38px 20px',
+            textAlign: 'center',
+          }}
+        >
+          <div
+            className="kpi-icon blue"
+            style={{ width: 48, height: 48, borderRadius: 14, margin: '0 auto 12px' }}
+          >
+            <CalendarHeart size={24} />
+          </div>
+          <div className="fw-700" style={{ fontSize: '0.96rem', marginBottom: 4 }}>
+            Chưa có sự kiện nào được tạo
+          </div>
+          <p className="text-xs text-muted mb-3">
+            Bắt đầu tạo hoạt động đầu tiên hoặc nhờ Trợ lý AI tạo sự kiện kèm mã QR nhanh chóng.
+          </p>
+          <Link to="/activities" className="btn btn-primary btn-sm">
+            <Plus size={14} /> Tạo sự kiện mới
+          </Link>
+        </div>
+      ) : (
+        <div className="dash-sublist">
+          {activities.slice(0, 6).map((act) => {
+            const groupNum = Number(act.criterion_group) || 1;
+            const regCount = act.registered_count || 0;
+            const attCount = act.attended_count || 0;
+            const regPct =
+              act.max_participants > 0
+                ? Math.min(100, Math.round((regCount / act.max_participants) * 100))
+                : 0;
+            const attPct = regCount > 0 ? Math.min(100, Math.round((attCount / regCount) * 100)) : 0;
+            const isUpcoming = (act.event_date || '') >= todayIso;
+
+            return (
+              <div key={act.id} className={`dash-subcard accent-g${groupNum}`}>
+                <div className="flex-between" style={{ gap: 8 }}>
+                  <div className="flex-row" style={{ gap: 6 }}>
+                    <span className="badge badge-blue">Nhóm {groupNum}</span>
+                    <span className="badge badge-emerald">+{act.points}đ</span>
+                  </div>
+                  {act.attendance_closed ? (
+                    <span className="badge badge-slate">
+                      <Lock size={11} /> Đã chốt điểm danh
+                    </span>
+                  ) : (
+                    <span className={`badge ${isUpcoming ? 'badge-violet' : 'badge-slate'}`}>
+                      {isUpcoming ? 'Sắp / Đang diễn ra' : 'Đã qua ngày'}
+                    </span>
+                  )}
+                </div>
+
+                <div className="fw-700 text-sm mt-2" style={{ lineHeight: 1.4 }}>
+                  {act.title}
+                </div>
+
+                <div className="dash-meta-chips">
+                  <span className="dash-meta-chip">
+                    <Calendar size={12} /> {formatEventDate(act.event_date)}
+                    {(act.start_time || act.end_time) &&
+                      ` · ${act.start_time || '—'}–${act.end_time || '—'}`}
+                  </span>
+                  {act.location && (
+                    <span className="dash-meta-chip">
+                      <MapPin size={12} /> {act.location}
+                    </span>
+                  )}
+                </div>
+
+                <div className="dash-dual-metrics">
+                  <div>
+                    <div className="dash-metric-label">
+                      <span className="text-muted">Đăng ký</span>
+                      <span className="fw-700" style={{ color: '#1d4ed8' }}>
+                        {regCount}/{act.max_participants} ({regPct}%)
+                      </span>
+                    </div>
+                    <div className="progress-track" style={{ height: 6 }}>
+                      <div className="progress-fill" style={{ width: `${regPct}%` }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="dash-metric-label">
+                      <span className="text-muted">Điểm danh</span>
+                      <span className="fw-700" style={{ color: '#047857' }}>
+                        {attCount}/{regCount} ({attPct}%)
+                      </span>
+                    </div>
+                    <div className="progress-track" style={{ height: 6 }}>
+                      <div className="progress-fill emerald" style={{ width: `${attPct}%` }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CriterionDistributionCard({ activities }) {
+  const groupCounts = [1, 2, 3, 4, 5].map((g) => ({
+    group: g,
+    label: CRITERION_SHORT_NAMES[g],
+    count: activities.filter((a) => Number(a.criterion_group) === g).length,
+  }));
+  const maxGroupCount = Math.max(1, ...groupCounts.map((g) => g.count));
+  const missingGroups = groupCounts.filter((g) => g.count === 0);
+
+  return (
+    <div className="card">
+      <div className="card-header">
+        <div>
+          <div className="card-title">Phân bổ sự kiện theo 5 nhóm tiêu chí</div>
+          <div className="card-subtitle">
+            Giúp cân đối hoạt động giữa các nhóm điểm rèn luyện
+          </div>
+        </div>
+      </div>
+
+      <div className="dash-sublist" style={{ gap: 10 }}>
+        {groupCounts.map((g) => (
+          <div key={g.group} className="criterion-row-card">
+            <div className="flex-between mb-2" style={{ gap: 10 }}>
+              <div className="flex-row" style={{ gap: 10, flexWrap: 'nowrap', minWidth: 0 }}>
+                <span className={`criterion-num-badge g${g.group}`}>N{g.group}</span>
+                <span
+                  className="text-xs fw-700"
+                  style={{
+                    color: 'var(--text-primary)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {g.label}
+                </span>
+              </div>
+              <span className="badge badge-slate" style={{ fontSize: '0.72rem' }}>
+                {g.count} sự kiện
+              </span>
+            </div>
+            <div className="progress-track" style={{ height: 7 }}>
+              <div
+                className={`progress-fill g${g.group}`}
+                style={{
+                  width: `${g.count > 0 ? Math.max(8, Math.round((g.count / maxGroupCount) * 100)) : 0}%`,
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {missingGroups.length > 0 && (
+        <div className="alert alert-info mt-3" style={{ marginBottom: 0 }}>
+          <Sparkles size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+          <div className="text-xs">
+            <strong>Gợi ý bổ sung:</strong> Hiện chưa có hoạt động cho{' '}
+            {missingGroups.map((g) => `Nhóm ${g.group}`).join(', ')}. Bạn có thể tạo thêm để sinh
+            viên có cơ hội tích lũy điểm đồng đều hơn.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function CreatorDashboard() {
   const { user } = useAuth();
@@ -72,7 +286,10 @@ function CreatorDashboard() {
   }).format(new Date());
 
   const totalEvents = activities.length;
-  const upcomingEvents = activities.filter((a) => (a.event_date || '') >= todayIso);
+  const upcomingEvents = activities.filter(
+    (a) => !a.attendance_closed && (a.event_date || '') >= todayIso
+  );
+  const closedEventsCount = activities.filter((a) => a.attendance_closed).length;
   const totalRegistered = activities.reduce((sum, a) => sum + (a.registered_count || 0), 0);
   const totalCapacity = activities.reduce((sum, a) => sum + (a.max_participants || 0), 0);
   const totalAttended = activities.reduce((sum, a) => sum + (a.attended_count || 0), 0);
@@ -82,25 +299,13 @@ function CreatorDashboard() {
   const attendanceRate =
     totalRegistered > 0 ? Math.round((totalAttended / totalRegistered) * 100) : 0;
 
-  // Sự kiện có sinh viên đăng ký nhưng chưa điểm danh hết (cần theo dõi / đối chiếu)
-  const needsReconcile = activities.filter(
-    (a) => (a.registered_count || 0) > (a.attended_count || 0)
-  );
-  // Sự kiện sắp đầy chỗ (>= 85%)
+  // Chỉ thông báo nhẹ nếu sự kiện đang mở sắp hết chỗ (>= 85%)
   const nearlyFull = activities.filter(
     (a) =>
+      !a.attendance_closed &&
       a.max_participants > 0 &&
       (a.registered_count || 0) / a.max_participants >= 0.85
   );
-
-  // Phân bổ sự kiện theo 5 nhóm tiêu chí rèn luyện
-  const groupCounts = [1, 2, 3, 4, 5].map((g) => ({
-    group: g,
-    label: CRITERION_SHORT_NAMES[g],
-    count: activities.filter((a) => Number(a.criterion_group) === g).length,
-  }));
-  const maxGroupCount = Math.max(1, ...groupCounts.map((g) => g.count));
-  const missingGroups = groupCounts.filter((g) => g.count === 0);
 
   return (
     <div>
@@ -119,59 +324,16 @@ function CreatorDashboard() {
         </Link>
       </div>
 
-      {/* Cảnh báo / Gợi ý hành động nhanh */}
-      {(needsReconcile.length > 0 || nearlyFull.length > 0) && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
-          {needsReconcile.length > 0 && (
-            <div
-              className="alert alert-warning"
-              style={{
-                marginBottom: 0,
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: 12,
-                padding: '13px 16px',
-              }}
-            >
-              <div className="flex-row" style={{ alignItems: 'flex-start', gap: 10 }}>
-                <AlertTriangle size={19} style={{ flexShrink: 0, marginTop: 1 }} />
-                <div>
-                  <div className="fw-700 text-sm">
-                    Có {needsReconcile.length} sự kiện còn {totalPendingCheckin} lượt sinh viên chưa
-                    điểm danh
-                  </div>
-                  <div className="text-xs" style={{ marginTop: 2 }}>
-                    Bạn có thể mở mã QR để sinh viên quét trực tiếp hoặc tải tệp Excel/CSV/Google
-                    Sheets lên để đối chiếu điểm danh hàng loạt.
-                  </div>
-                </div>
-              </div>
-              <Link
-                to="/activities"
-                className="btn btn-secondary btn-sm"
-                style={{ background: '#ffffff', borderColor: '#fcd34d', color: '#92400e' }}
-              >
-                <QrCode size={14} /> Mở trang sự kiện
-              </Link>
-            </div>
-          )}
-
-          {nearlyFull.length > 0 && (
-            <div className="alert alert-info" style={{ marginBottom: 0 }}>
-              <Users size={18} style={{ flexShrink: 0, marginTop: 1 }} />
-              <div className="text-xs">
-                <strong>Sắp hết chỗ:</strong>{' '}
-                {nearlyFull
-                  .map(
-                    (a) =>
-                      `${a.title} (${a.registered_count}/${a.max_participants} SV)`
-                  )
-                  .join(' · ')}{' '}
-                — bạn có thể chỉnh sửa tăng số lượng tối đa nếu cần.
-              </div>
-            </div>
-          )}
+      {nearlyFull.length > 0 && (
+        <div className="alert alert-info mb-4">
+          <Users size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+          <div className="text-xs">
+            <strong>Sắp hết chỗ:</strong>{' '}
+            {nearlyFull
+              .map((a) => `${a.title} (${a.registered_count}/${a.max_participants} SV)`)
+              .join(' · ')}{' '}
+            — bạn có thể chỉnh sửa tăng số lượng tối đa nếu cần.
+          </div>
         </div>
       )}
 
@@ -217,7 +379,7 @@ function CreatorDashboard() {
             <div className="kpi-label">Chưa điểm danh</div>
             <div className="kpi-value">{totalPendingCheckin}</div>
             <div className="kpi-hint">
-              {needsReconcile.length} sự kiện cần đối chiếu
+              {closedEventsCount}/{totalEvents} sự kiện đã chốt điểm danh
             </div>
           </div>
           <div className="kpi-icon amber">
@@ -227,166 +389,10 @@ function CreatorDashboard() {
       </div>
 
       <div className="grid-dashboard">
-        {/* Danh sách tiến độ đăng ký & điểm danh từng sự kiện */}
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <div className="card-title">Tiến độ đăng ký & điểm danh sự kiện</div>
-              <div className="card-subtitle">
-                Theo dõi lượng tham gia và trạng thái hoàn tất từng hoạt động
-              </div>
-            </div>
-            <Link to="/activities" className="btn btn-secondary btn-sm">
-              Quản lý tất cả
-            </Link>
-          </div>
+        <EventProgressCard activities={activities} todayIso={todayIso} />
 
-          {activities.length === 0 ? (
-            <div
-              style={{
-                border: '1.5px dashed var(--border-light)',
-                borderRadius: 14,
-                background: 'var(--bg-canvas)',
-                padding: '38px 20px',
-                textAlign: 'center',
-              }}
-            >
-              <div
-                className="kpi-icon blue"
-                style={{ width: 48, height: 48, borderRadius: 14, margin: '0 auto 12px' }}
-              >
-                <CalendarHeart size={24} />
-              </div>
-              <div className="fw-700" style={{ fontSize: '0.96rem', marginBottom: 4 }}>
-                Chưa có sự kiện nào được tạo
-              </div>
-              <p className="text-xs text-muted mb-3">
-                Bắt đầu tạo hoạt động đầu tiên hoặc nhờ Trợ lý AI tạo sự kiện kèm mã QR nhanh chóng.
-              </p>
-              <Link to="/activities" className="btn btn-primary btn-sm">
-                <Plus size={14} /> Tạo sự kiện mới
-              </Link>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {activities.slice(0, 6).map((act) => {
-                const regPct =
-                  act.max_participants > 0
-                    ? Math.min(100, Math.round(((act.registered_count || 0) / act.max_participants) * 100))
-                    : 0;
-                const attPct =
-                  (act.registered_count || 0) > 0
-                    ? Math.round(((act.attended_count || 0) / act.registered_count) * 100)
-                    : 0;
-                const isUpcoming = (act.event_date || '') >= todayIso;
-
-                return (
-                  <div
-                    key={act.id}
-                    style={{
-                      padding: 14,
-                      borderRadius: 12,
-                      border: '1px solid var(--border-light)',
-                      background: 'var(--bg-canvas)',
-                    }}
-                  >
-                    <div className="flex-between mb-1">
-                      <div className="flex-row" style={{ gap: 6 }}>
-                        <span className="badge badge-blue">Nhóm {act.criterion_group}</span>
-                        <span className="badge badge-emerald">+{act.points}đ</span>
-                      </div>
-                      <span className={`badge ${isUpcoming ? 'badge-violet' : 'badge-slate'}`}>
-                        {isUpcoming ? 'Sắp / Đang diễn ra' : 'Đã qua ngày'}
-                      </span>
-                    </div>
-
-                    <div className="fw-700 text-sm mt-1">{act.title}</div>
-
-                    <div className="flex-row text-xs text-muted mt-1" style={{ gap: 14 }}>
-                      <span className="flex-row" style={{ gap: 4 }}>
-                        <Calendar size={13} /> {formatEventDate(act.event_date)}
-                        {(act.start_time || act.end_time) &&
-                          ` (${act.start_time || '—'} – ${act.end_time || '—'})`}
-                      </span>
-                      {act.location && (
-                        <span className="flex-row" style={{ gap: 4 }}>
-                          <MapPin size={13} /> {act.location}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex-between text-xs mt-2 mb-1">
-                      <span className="text-muted">
-                        Đăng ký:{' '}
-                        <strong>
-                          {act.registered_count || 0}/{act.max_participants}
-                        </strong>{' '}
-                        ({regPct}%)
-                      </span>
-                      <span style={{ color: '#047857', fontWeight: 700 }}>
-                        Đã điểm danh: {act.attended_count || 0}/{act.registered_count || 0} ({attPct}%)
-                      </span>
-                    </div>
-                    <div className="progress-track" style={{ height: 6 }}>
-                      <div className="progress-fill" style={{ width: `${regPct}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Cột phải: Phân bổ 5 nhóm tiêu chí + Gợi ý quản lý */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <div className="card">
-            <div className="card-header">
-              <div>
-                <div className="card-title">Phân bổ theo 5 nhóm tiêu chí</div>
-                <div className="card-subtitle">
-                  Giúp cân đối hoạt động giữa các nhóm điểm rèn luyện
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {groupCounts.map((g) => (
-                <div key={g.group}>
-                  <div className="flex-between text-xs mb-1">
-                    <span className="fw-700" style={{ color: 'var(--text-primary)' }}>
-                      {g.label}
-                    </span>
-                    <span className="text-muted fw-700">{g.count} sự kiện</span>
-                  </div>
-                  <div className="progress-track" style={{ height: 7 }}>
-                    <div
-                      className="progress-fill"
-                      style={{
-                        width: `${g.count > 0 ? Math.max(8, Math.round((g.count / maxGroupCount) * 100)) : 0}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {missingGroups.length > 0 && (
-              <div
-                className="text-xs mt-3"
-                style={{
-                  padding: '10px 12px',
-                  borderRadius: 10,
-                  background: '#eff6ff',
-                  border: '1px solid #bfdbfe',
-                  color: '#1d4ed8',
-                }}
-              >
-                <strong>Gợi ý bổ sung:</strong> Hiện chưa có hoạt động cho{' '}
-                {missingGroups.map((g) => `Nhóm ${g.group}`).join(', ')}. Bạn có thể tạo thêm để
-                sinh viên có nhiều cơ hội tích lũy điểm đồng đều hơn.
-              </div>
-            )}
-          </div>
+          <CriterionDistributionCard activities={activities} />
 
           <div className="card">
             <div className="card-title mb-2" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -402,9 +408,8 @@ function CreatorDashboard() {
                 nhận ngay mã QR điểm danh.
               </li>
               <li>
-                Trong trang <strong>Hoạt động phong trào</strong>, bạn có thể <strong>chỉnh sửa</strong>{' '}
-                thông tin sự kiện, <strong>xóa</strong> sự kiện không còn tổ chức, tải mẫu{' '}
-                <code>.xlsx</code> có checkbox và <strong>đối chiếu điểm danh</strong> hàng loạt.
+                Sau khi sự kiện kết thúc, bấm <strong>Chốt điểm danh</strong> trên thẻ sự kiện để
+                khóa quét mã QR. Bạn vẫn có thể tải mẫu <code>.xlsx</code> hoặc đối chiếu điểm danh.
               </li>
             </ul>
           </div>
@@ -612,16 +617,11 @@ function StudentDashboard() {
               </Link>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="dash-sublist">
               {participatedActivities.map((act) => (
                 <div
                   key={act.id}
-                  style={{
-                    padding: 14,
-                    borderRadius: 12,
-                    border: '1px solid var(--border-light)',
-                    background: 'var(--bg-canvas)',
-                  }}
+                  className={`dash-subcard accent-g${Number(act.criterion_group) || 1}`}
                 >
                   <div className="flex-between mb-1">
                     <span className="badge badge-blue">Nhóm tiêu chí {act.criterion_group}</span>
@@ -629,16 +629,16 @@ function StudentDashboard() {
                       <CheckCircle2 size={12} /> Đã hoàn tất (+{act.my_points_awarded || act.points}đ)
                     </span>
                   </div>
-                  <div className="fw-700 text-sm mt-1">{act.title}</div>
-                  <div className="flex-row text-xs text-muted mt-1" style={{ gap: 14 }}>
-                    <span className="flex-row" style={{ gap: 4 }}>
-                      <Calendar size={13} /> {formatEventDate(act.event_date)}
+                  <div className="fw-700 text-sm mt-2">{act.title}</div>
+                  <div className="dash-meta-chips">
+                    <span className="dash-meta-chip">
+                      <Calendar size={12} /> {formatEventDate(act.event_date)}
                       {(act.start_time || act.end_time) &&
-                        ` (${act.start_time || '—'} – ${act.end_time || '—'})`}
+                        ` · ${act.start_time || '—'}–${act.end_time || '—'}`}
                     </span>
                     {act.location && (
-                      <span className="flex-row" style={{ gap: 4 }}>
-                        <MapPin size={13} /> {act.location}
+                      <span className="dash-meta-chip">
+                        <MapPin size={12} /> {act.location}
                       </span>
                     )}
                   </div>
@@ -666,40 +666,40 @@ function StudentDashboard() {
               )}
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {evaluations.map((ev) => (
-                <div
-                  key={ev.id}
-                  style={{
-                    padding: 14,
-                    borderRadius: 12,
-                    border: '1px solid var(--border-light)',
-                    background: 'var(--bg-canvas)',
-                  }}
-                >
-                  <div className="flex-between">
-                    <div className="fw-700 text-sm">{ev.semester_name}</div>
-                    <EvaluationStatusBadge status={ev.status} />
-                  </div>
-                  <div className="flex-between mt-2">
-                    <span className="text-xs text-muted">
-                      Tự chấm: <strong>{ev.self_total}</strong>
-                      {ev.final_total !== null && (
-                        <>
-                          {' · '}Chính thức:{' '}
-                          <strong style={{ color: 'var(--emerald)' }}>{ev.final_total}</strong>
-                        </>
-                      )}
-                    </span>
-                    <ClassificationBadge classification={ev.classification} />
-                  </div>
-                  {ev.admin_note && (
-                    <div className="text-xs text-muted mt-2" style={{ fontStyle: 'italic' }}>
-                      Nhận xét: “{ev.admin_note}”
+            <div className="dash-sublist">
+              {evaluations.map((ev) => {
+                const evAccent =
+                  ev.status === 'approved'
+                    ? 'accent-emerald'
+                    : ev.status === 'submitted'
+                      ? 'accent-amber'
+                      : ev.status === 'rejected'
+                        ? 'accent-rose'
+                        : 'accent-slate';
+                return (
+                  <div key={ev.id} className={`dash-subcard ${evAccent}`}>
+                    <div className="flex-between">
+                      <div className="fw-700 text-sm">{ev.semester_name}</div>
+                      <EvaluationStatusBadge status={ev.status} />
                     </div>
-                  )}
-                </div>
-              ))}
+                    <div className="flex-between mt-2">
+                      <span className="text-xs text-muted">
+                        Tự chấm: <strong>{ev.self_total}</strong>
+                        {ev.final_total !== null && (
+                          <>
+                            {' · '}Chính thức:{' '}
+                            <strong style={{ color: 'var(--emerald)' }}>{ev.final_total}</strong>
+                          </>
+                        )}
+                      </span>
+                      <ClassificationBadge classification={ev.classification} />
+                    </div>
+                    {ev.admin_note && (
+                      <div className="eval-note-quote">Nhận xét: “{ev.admin_note}”</div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -711,14 +711,20 @@ function StudentDashboard() {
 function AdminDashboard() {
   const { addToast } = useAuth();
   const [data, setData] = useState(null);
+  const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState('');
   const [exportingType, setExportingType] = useState('');
 
   useEffect(() => {
-    api
-      .get('/admin/stats')
-      .then((res) => setData(res))
+    Promise.all([
+      api.get('/admin/stats'),
+      api.get('/activities').catch(() => ({ activities: [] })),
+    ])
+      .then(([statsRes, actRes]) => {
+        setData(statsRes);
+        setActivities(actRes.activities || []);
+      })
       .catch((err) => setLoadErr(err?.message || 'Không thể tải dữ liệu thống kê.'))
       .finally(() => setLoading(false));
   }, []);
@@ -771,7 +777,9 @@ function AdminDashboard() {
   const { stats, semester, recentLogs } = data;
   const distOrder = ['Xuất sắc', 'Tốt', 'Khá', 'Trung bình', 'Yếu', 'Kém'];
   const distMap = new Map((stats.distribution || []).map((d) => [d.classification, d.count]));
-  const totalApproved = stats.approved || 1;
+  const todayIso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(new Date());
 
   return (
     <div>
@@ -884,45 +892,70 @@ function AdminDashboard() {
               Xem tất cả
             </Link>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {(recentLogs || []).map((log) => (
-              <div
-                key={log.id}
-                style={{
-                  padding: '10px 12px',
-                  borderRadius: 10,
-                  border: '1px solid var(--border-subtle)',
-                  background: 'var(--bg-canvas)',
-                }}
-              >
-                <div className="flex-between">
-                  <span className="text-xs fw-700" style={{ color: 'var(--primary)' }}>
-                    <ShieldAlert size={12} style={{ verticalAlign: -1, marginRight: 4 }} />
-                    {log.action}
-                  </span>
-                  <span className="text-xs text-muted">
-                    {log.created_at ? new Date(log.created_at).toLocaleString('vi-VN') : ''}
-                  </span>
+          <div className="dash-sublist" style={{ gap: 10 }}>
+            {(recentLogs || []).map((log) => {
+              const styleMeta = getLogAccent(log.action);
+              return (
+                <div
+                  key={log.id}
+                  className={`dash-subcard dash-log-item ${styleMeta.accent}`}
+                >
+                  <div className="flex-between" style={{ gap: 8 }}>
+                    <span className={`badge ${styleMeta.badge}`} style={{ fontSize: '0.68rem', padding: '2px 8px' }}>
+                      <ShieldAlert size={11} />
+                      {log.action}
+                    </span>
+                    <span className="text-xs text-muted" style={{ whiteSpace: 'nowrap' }}>
+                      {log.created_at ? new Date(log.created_at).toLocaleString('vi-VN') : ''}
+                    </span>
+                  </div>
+                  <div className="text-xs mt-2" style={{ color: 'var(--text-primary)', lineHeight: 1.45 }}>
+                    {log.details}
+                  </div>
+                  <div className="text-xs text-muted mt-1">{log.actor_email}</div>
                 </div>
-                <div className="text-xs mt-1">{log.details}</div>
-                <div className="text-xs text-muted">{log.actor_email}</div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
+      </div>
+
+      {/* Hàng dưới: Tiến độ sự kiện & Phân bổ theo 5 nhóm tiêu chí */}
+      <div className="grid-dashboard" style={{ marginTop: 20 }}>
+        <EventProgressCard activities={activities} todayIso={todayIso} />
+        <CriterionDistributionCard activities={activities} />
       </div>
     </div>
   );
 }
 
+function buildSmoothCurvePath(points, minY, maxY) {
+  if (points.length === 0) return '';
+  if (points.length === 1) return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  const clamp = (v) => Math.max(minY, Math.min(maxY, v));
+  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[Math.max(0, i - 1)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(points.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = clamp(p1.y + (p2.y - p0.y) / 6);
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = clamp(p2.y - (p3.y - p1.y) / 6);
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
 function ClassificationLineChart({ labels, counts, totalApproved }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
-  const width = 560;
-  const height = 250;
-  const padLeft = 42;
-  const padRight = 24;
-  const padTop = 30;
+  const width = 620;
+  const height = 278;
+  const padLeft = 44;
+  const padRight = 28;
+  const padTop = 44;
   const padBottom = 42;
 
   const plotW = width - padLeft - padRight;
@@ -933,135 +966,225 @@ function ClassificationLineChart({ labels, counts, totalApproved }) {
   const yTicks = [0, yStep, yStep * 2, yStep * 3, yMax];
 
   const points = labels.map((label, idx) => {
-    const x = padLeft + (plotW / (labels.length - 1)) * idx;
+    const x = padLeft + (plotW / Math.max(1, labels.length - 1)) * idx;
     const y = padTop + plotH - (counts[idx] / yMax) * plotH;
     const pct = totalApproved > 0 ? Math.round((counts[idx] / totalApproved) * 100) : 0;
-    return { label, count: counts[idx], pct, x, y };
+    const color = CLASSIFICATION_COLORS[label] || '#2563eb';
+    return { label, count: counts[idx], pct, x, y, color };
   });
 
-  const linePath = points
-    .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-    .join(' ');
-
+  const linePath = buildSmoothCurvePath(points, padTop, padTop + plotH);
   const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+  const activePoint = hoveredIdx !== null ? points[hoveredIdx] : null;
 
   return (
     <div>
-      <div style={{ width: '100%', overflowX: 'auto' }}>
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          style={{ width: '100%', minWidth: 360, height: 'auto', display: 'block' }}
-          role="img"
-          aria-label="Đồ thị đường số lượng sinh viên theo từng loại điểm rèn luyện"
-        >
-          <defs>
-            <linearGradient id="drlAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2563EB" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
-            </linearGradient>
-          </defs>
+      <div className="chart-shell">
+        <div style={{ width: '100%', overflowX: 'auto' }}>
+          <svg
+            viewBox={`0 0 ${width} ${height}`}
+            style={{ width: '100%', minWidth: 380, height: 'auto', display: 'block' }}
+            role="img"
+            aria-label="Đồ thị đường cong phân bố số lượng sinh viên theo từng loại điểm rèn luyện"
+          >
+            <defs>
+              <linearGradient id="drlStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#059669" />
+                <stop offset="28%" stopColor="#2563eb" />
+                <stop offset="56%" stopColor="#7c3aed" />
+                <stop offset="82%" stopColor="#d97706" />
+                <stop offset="100%" stopColor="#dc2626" />
+              </linearGradient>
+              <linearGradient id="drlAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.22" />
+                <stop offset="55%" stopColor="#6366f1" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
+              </linearGradient>
+              <filter id="drlLineShadow" x="-10%" y="-20%" width="120%" height="160%">
+                <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#2563eb" floodOpacity="0.18" />
+              </filter>
+            </defs>
 
-          {/* Đường lưới ngang và nhãn trục Y */}
-          {yTicks.map((tick) => {
-            const y = padTop + plotH - (tick / yMax) * plotH;
-            return (
-              <g key={tick}>
-                <line
-                  x1={padLeft}
-                  y1={y}
-                  x2={width - padRight}
-                  y2={y}
-                  stroke="#E2E8F0"
-                  strokeDasharray={tick === 0 ? undefined : '4 4'}
-                  strokeWidth="1"
-                />
-                <text
-                  x={padLeft - 10}
-                  y={y + 4}
-                  textAnchor="end"
-                  fill="#64748B"
-                  fontSize="11"
-                  fontWeight="600"
+            {/* Đường lưới ngang và nhãn trục Y */}
+            {yTicks.map((tick) => {
+              const y = padTop + plotH - (tick / yMax) * plotH;
+              return (
+                <g key={tick}>
+                  <line
+                    x1={padLeft}
+                    y1={y}
+                    x2={width - padRight}
+                    y2={y}
+                    stroke={tick === 0 ? '#CBD5E1' : '#E8EEF6'}
+                    strokeDasharray={tick === 0 ? undefined : '4 5'}
+                    strokeWidth={tick === 0 ? 1.2 : 1}
+                  />
+                  <text
+                    x={padLeft - 12}
+                    y={y + 4}
+                    textAnchor="end"
+                    fill="#7A8599"
+                    fontSize="11"
+                    fontWeight="600"
+                  >
+                    {tick}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Vùng tô chuyển sắc dưới đường cong */}
+            <path d={areaPath} fill="url(#drlAreaGrad)" />
+
+            {/* Đường gióng dọc khi hover */}
+            {activePoint && (
+              <line
+                x1={activePoint.x}
+                y1={padTop}
+                x2={activePoint.x}
+                y2={padTop + plotH}
+                stroke={activePoint.color}
+                strokeOpacity="0.35"
+                strokeDasharray="4 4"
+                strokeWidth="1.5"
+              />
+            )}
+
+            {/* Đường cong chính kèm bóng đổ mềm */}
+            <path
+              d={linePath}
+              fill="none"
+              stroke="url(#drlStrokeGrad)"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              filter="url(#drlLineShadow)"
+            />
+
+            {/* Các điểm dữ liệu & vùng tương tác rộng */}
+            {points.map((p, idx) => {
+              const isHover = hoveredIdx === idx;
+              return (
+                <g
+                  key={p.label}
+                  onMouseEnter={() => setHoveredIdx(idx)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                  style={{ cursor: 'pointer' }}
                 >
-                  {tick}
-                </text>
-              </g>
-            );
-          })}
+                  {/* Vùng bắt hover rộng cho cảm giác mượt mà */}
+                  <rect
+                    x={p.x - plotW / (points.length * 2)}
+                    y={padTop - 16}
+                    width={plotW / points.length}
+                    height={plotH + 54}
+                    fill="transparent"
+                  />
 
-          {/* Vùng tô mờ dưới đường đồ thị */}
-          <path d={areaPath} fill="url(#drlAreaGrad)" />
+                  {/* Hào quang khi hover */}
+                  <circle
+                    cx={p.x}
+                    cy={p.y}
+                    r={isHover ? 13 : 9}
+                    fill={p.color}
+                    fillOpacity={isHover ? 0.16 : 0.08}
+                  />
+                  <circle
+                    cx={p.x}
+                    cy={p.y}
+                    r={isHover ? 6.5 : 5.2}
+                    fill="#FFFFFF"
+                    stroke={p.color}
+                    strokeWidth="2.8"
+                  />
 
-          {/* Đường đồ thị chính */}
-          <path
-            d={linePath}
-            fill="none"
-            stroke="#2563EB"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+                  {!isHover && (
+                    <text
+                      x={p.x}
+                      y={p.y - 14}
+                      textAnchor="middle"
+                      fill="#334155"
+                      fontSize="11"
+                      fontWeight="700"
+                    >
+                      {p.count}
+                    </text>
+                  )}
 
-          {/* Các điểm dữ liệu & nhãn trục X */}
-          {points.map((p, idx) => {
-            const isHover = hoveredIdx === idx;
-            return (
-              <g
-                key={p.label}
-                onMouseEnter={() => setHoveredIdx(idx)}
-                onMouseLeave={() => setHoveredIdx(null)}
-                style={{ cursor: 'pointer' }}
-              >
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r={isHover ? 7 : 5.5}
-                  fill="#2563EB"
-                  stroke="#FFFFFF"
-                  strokeWidth="2.5"
-                />
-                <text
-                  x={p.x}
-                  y={p.y - 12}
-                  textAnchor="middle"
-                  fill={isHover ? '#1D4ED8' : '#0F172A'}
-                  fontSize="11.5"
-                  fontWeight="700"
-                >
-                  {p.count} SV
-                </text>
-                <text
-                  x={p.x}
-                  y={height - 14}
-                  textAnchor="middle"
-                  fill="#475569"
-                  fontSize="11.5"
-                  fontWeight="600"
-                >
-                  {p.label}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+                  <text
+                    x={p.x}
+                    y={height - 14}
+                    textAnchor="middle"
+                    fill={isHover ? p.color : '#52607A'}
+                    fontSize="11.5"
+                    fontWeight={isHover ? '800' : '600'}
+                  >
+                    {p.label}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Tooltip nổi khi hover vào điểm */}
+            {activePoint && (() => {
+              const boxW = 128;
+              const boxH = 44;
+              const tx = Math.max(
+                padLeft,
+                Math.min(width - padRight - boxW, activePoint.x - boxW / 2)
+              );
+              const ty = Math.max(4, activePoint.y - boxH - 16);
+              return (
+                <g pointerEvents="none">
+                  <rect
+                    x={tx}
+                    y={ty}
+                    width={boxW}
+                    height={boxH}
+                    rx="10"
+                    fill="#0F172A"
+                    fillOpacity="0.94"
+                  />
+                  <circle cx={tx + 14} cy={ty + 15} r="4" fill={activePoint.color} />
+                  <text
+                    x={tx + 24}
+                    y={ty + 19}
+                    fill="#F8FAFC"
+                    fontSize="11"
+                    fontWeight="700"
+                  >
+                    {activePoint.label}
+                  </text>
+                  <text
+                    x={tx + 14}
+                    y={ty + 35}
+                    fill="#CBD5E1"
+                    fontSize="10.5"
+                    fontWeight="600"
+                  >
+                    {activePoint.count} SV ({activePoint.pct}% tổng)
+                  </text>
+                </g>
+              );
+            })()}
+          </svg>
+        </div>
       </div>
 
-      {/* Tóm tắt nhanh tỷ lệ % theo từng mức xếp loại */}
-      <div
-        className="flex-row mt-2"
-        style={{
-          justifyContent: 'space-between',
-          padding: '10px 12px',
-          borderRadius: 12,
-          background: 'var(--bg-canvas)',
-          border: '1px solid var(--border-subtle)',
-        }}
-      >
-        {points.map((p) => (
-          <div key={p.label} style={{ textAlign: 'center', minWidth: 70 }}>
-            <ClassificationBadge classification={p.label} />
-            <div className="text-xs fw-700 mt-1">
-              {p.count} SV <span className="text-muted">({p.pct}%)</span>
+      {/* Lưới tóm tắt 6 mức xếp loại đồng bộ hover với đồ thị */}
+      <div className="chart-stat-grid">
+        {points.map((p, idx) => (
+          <div
+            key={p.label}
+            className={`chart-stat-pill ${hoveredIdx === idx ? 'active' : ''}`}
+            onMouseEnter={() => setHoveredIdx(idx)}
+            onMouseLeave={() => setHoveredIdx(null)}
+          >
+            <div className="chart-stat-label">
+              <span className="chart-stat-dot" style={{ background: p.color }} />
+              {p.label}
+            </div>
+            <div className="chart-stat-value">
+              {p.count} <span className="chart-stat-pct">SV ({p.pct}%)</span>
             </div>
           </div>
         ))}
