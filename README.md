@@ -25,6 +25,9 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
   - **Xét duyệt phiếu điểm & Học kỳ**: Chỉ hiển thị phiếu đã gửi xét duyệt (ẩn bản nháp); khóa không cho sinh viên nộp lại sau khi đã phê duyệt; mở/đóng đợt đánh giá.
   - **Quản lý tài khoản & Phân quyền**: Tạo tài khoản, **chỉnh sửa thông tin tài khoản** (chỉ `admin`), đổi vai trò (`Sinh viên` / `Ban tổ chức` / `Quản trị viên`), khóa hoặc mở khóa tài khoản.
   - **Nhật ký bảo mật**: Tách 2 mục riêng — **Nhật ký Admin & Ban tổ chức** và **Rà soát tài khoản Sinh viên** (đều có thanh tìm kiếm theo tên tài khoản / email / hành động và bộ lọc theo khoảng ngày tháng).
+- **Trợ lý AI Chatbot (Gemini 3.5 Flash-Lite)**:
+  - Nút nổi **Trợ lý AI** ở góc dưới phải (tự điều chỉnh vị trí trên Mobile Web) luôn sẵn sàng trên mọi trang sau khi đăng nhập.
+  - Tự động điều chỉnh năng lực & gợi ý nhanh theo vai trò: **Admin** (rà soát bảo mật từ nhật ký & báo cáo trực tiếp), **Ban tổ chức** (hỏi kỹ thông tin, xác nhận và tạo sự kiện kèm thẻ mã QR ngay trong khung chat), **Sinh viên** (gợi ý hoạt động đang mở phù hợp & xem tình hình ĐRL), cùng hướng dẫn sử dụng trang web cho mọi người dùng.
 
 ---
 
@@ -40,6 +43,7 @@ frontend/
 │   ├── api/
 │   │   └── client.js             # Fetch wrapper (credentials: include + CSRF header)
 │   ├── components/
+│   │   ├── AiChatbotWidget.jsx   # Widget Trợ lý AI (Gemini 3.5 Flash-Lite) truy vấn CSDL theo quyền, hiển thị thẻ QR khi tạo sự kiện
 │   │   ├── AttendanceImportModal.jsx # Modal đối chiếu điểm danh CSV/Excel/Google Sheets (tự đóng & hiện banner thống kê khi thành công, giữ mở báo lỗi chi tiết khi sai cột)
 │   │   ├── AvatarUploadModal.jsx # Tải ảnh đại diện có placeholder xem trước, kéo căn vị trí, thu phóng & xoay trước khi xác nhận
 │   │   ├── Layout.jsx            # Sidebar Desktop + Mobile Bottom Nav

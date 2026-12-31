@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import { RoleBadge } from './StatusBadge.jsx';
 import SchoolLogo from './SchoolLogo.jsx';
+import AiChatbotWidget from './AiChatbotWidget.jsx';
 
 const PAGE_TITLES = {
   '/': 'Tổng quan điểm rèn luyện',
@@ -207,6 +208,8 @@ export default function Layout() {
         <main className="page-content">
           <Outlet />
         </main>
+
+        <AiChatbotWidget />
 
         {/* Thanh điều hướng dưới cùng chuyên biệt cho Mobile Web */}
         <nav className="mobile-bottom-nav" aria-label="Điều hướng nhanh trên di động">
