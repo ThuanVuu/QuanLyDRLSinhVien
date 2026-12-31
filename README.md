@@ -13,9 +13,9 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
   - Màn hình xác thực căn giữa gọn gàng, tự động gắn sẵn đuôi **`@kthcm.edu.vn`** khi tạo tài khoản sinh viên, thanh đo độ mạnh mật khẩu trực quan, ẩn/hiện mật khẩu và nút điền nhanh tài khoản dùng thử (`Admin`, `Creator`, `Sinh viên`).
   - Giao tiếp API qua cookie `HttpOnly` (`credentials: 'include'`, `cache: 'no-store'`) kết hợp fallback `Authorization: Bearer` (lưu tạm trong `sessionStorage` theo phiên tab) để tương thích mượt với Safari iOS/macOS khi chặn third-party cookie và luôn tải dữ liệu mới nhất, kèm header chống CSRF (`X-Requested-With: XMLHttpRequest`).
 - **Không gian Sinh viên (`user`)**:
-  - Dashboard tổng quan điểm rèn luyện, biểu đồ thanh tiến độ 5 nhóm tiêu chí và lịch sử phiếu điểm.
-  - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, lưu nháp hoặc gửi xét duyệt).
-  - Trang **Sự kiện & Hoạt động**: Đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
+  - Dashboard tổng quan điểm rèn luyện, danh sách **Hoạt động đã tham gia** (có placeholder khi chưa tham gia hoạt động nào) và lịch sử phiếu điểm.
+  - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, **tự động lưu nháp khi có thay đổi**, tự quay về trang Tổng quan cùng thông báo xác nhận sau khi gửi xét duyệt).
+  - Trang **Sự kiện & Hoạt động**: Xem thời gian bắt đầu – kết thúc sự kiện, đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
 - **Không gian Creator (`creator`)**:
   - Xem tổng quan, hồ sơ cá nhân & đổi mật khẩu; không có mục **Tự đánh giá ĐRL**, không đăng ký/quét QR tham gia phong trào như sinh viên và không có quyền quản trị `/admin/*`.
   - Có quyền **Tạo sự kiện mới**, **Lấy / tải / tạo lại mã QR điểm danh**, **tải danh sách sinh viên đăng ký (.XLSX / .CSV)** về chỉnh sửa bằng tay và **tải tệp CSV / Excel / link Google Sheets lên đối chiếu cập nhật trạng thái điểm danh** (báo lỗi chi tiết từng cột bị thiếu hoặc dư nếu sai cấu trúc).

@@ -1,5 +1,6 @@
-import { useEffect, useState, useMemo } from 'react';
-import { Save, Send, AlertCircle, CheckCircle2, Info } from 'lucide-react';
+import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Send, AlertCircle, CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ClassificationBadge, EvaluationStatusBadge } from '../components/StatusBadge.jsx';
@@ -15,6 +16,8 @@ function classifyLocal(total) {
 
 export default function SelfEvaluationPage() {
   const { addToast } = useAuth();
+  const navigate = useNavigate();
+
   const [criteria, setCriteria] = useState([]);
   const [semesters, setSemesters] = useState([]);
   const [myEvaluations, setMyEvaluations] = useState([]);
@@ -23,7 +26,13 @@ export default function SelfEvaluationPage() {
   const [evidences, setEvidences] = useState({});
   const [studentNote, setStudentNote] = useState('');
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Trạng thái tự động lưu nháp: 'idle' | 'saving' | 'saved' | 'error'
+  const [autoSaveState, setAutoSaveState] = useState('idle');
+  const [lastSavedAt, setLastSavedAt] = useState('');
+  const dirtyRef = useRef(false);
+  const autoSaveTimerRef = useRef(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -54,6 +63,13 @@ export default function SelfEvaluationPage() {
   const currentEval = myEvaluations.find((e) => String(e.semester_id) === String(selectedSemId));
 
   useEffect(() => {
+    // Khởi tạo dữ liệu từ server -> reset cờ dirty để không auto-save khi mới tải trang
+    dirtyRef.current = false;
+    setAutoSaveState('idle');
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+
     const nextScores = {};
     const nextEvidences = {};
     for (const c of criteria) {
@@ -64,7 +80,7 @@ export default function SelfEvaluationPage() {
     setScores(nextScores);
     setEvidences(nextEvidences);
     setStudentNote(currentEval?.student_note || '');
-  }, [selectedSemId, criteria, currentEval]);
+  }, [selectedSemId, criteria, currentEval?.id]);
 
   const groupedCriteria = useMemo(() => {
     const map = new Map();
@@ -92,28 +108,72 @@ export default function SelfEvaluationPage() {
   const isLocked =
     !currentSem || currentSem.status !== 'open' || currentEval?.status === 'approved';
 
-  const handleSave = async (action) => {
-    if (!currentSem) return;
-    setSaving(true);
+  const buildPayload = useCallback(
+    (action) => ({
+      semesterId: currentSem?.id,
+      action,
+      studentNote,
+      items: criteria.map((c) => ({
+        criterionId: c.id,
+        selfScore: Number(scores[c.id]) || 0,
+        evidence: evidences[c.id] || '',
+      })),
+    }),
+    [currentSem?.id, studentNote, criteria, scores, evidences]
+  );
+
+  // Tự động lưu nháp sau 1 giây mỗi khi sinh viên thay đổi điểm, minh chứng hoặc ghi chú
+  useEffect(() => {
+    if (!dirtyRef.current || isLocked || !currentSem || criteria.length === 0 || submitting) {
+      return;
+    }
+
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+
+    setAutoSaveState('saving');
+    autoSaveTimerRef.current = setTimeout(async () => {
+      try {
+        const res = await api.post('/evaluations/my', buildPayload('draft'));
+        dirtyRef.current = false;
+        setAutoSaveState('saved');
+        setLastSavedAt(new Date().toLocaleTimeString('vi-VN'));
+        if (res.evaluation) {
+          setMyEvaluations((prev) => {
+            const exists = prev.some((e) => e.id === res.evaluation.id);
+            return exists
+              ? prev.map((e) => (e.id === res.evaluation.id ? res.evaluation : e))
+              : [res.evaluation, ...prev];
+          });
+        }
+      } catch {
+        setAutoSaveState('error');
+      }
+    }, 1000);
+
+    return () => {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+      }
+    };
+  }, [scores, evidences, studentNote, isLocked, currentSem, criteria.length, submitting, buildPayload]);
+
+  const handleSubmitForReview = async () => {
+    if (!currentSem || isLocked) return;
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+    setSubmitting(true);
     try {
-      const payload = {
-        semesterId: currentSem.id,
-        action,
-        studentNote,
-        items: criteria.map((c) => ({
-          criterionId: c.id,
-          selfScore: Number(scores[c.id]) || 0,
-          evidence: evidences[c.id] || '',
-        })),
-      };
-      const res = await api.post('/evaluations/my', payload);
-      addToast(res.message, 'success');
-      const eRes = await api.get('/evaluations/my');
-      setMyEvaluations(eRes.evaluations || []);
+      const res = await api.post('/evaluations/my', buildPayload('submit'));
+      dirtyRef.current = false;
+      addToast(res.message, 'success', 6500);
+      navigate('/', { replace: true });
     } catch (err) {
-      addToast(err.message, 'error');
+      addToast(err.message, 'error', 5500);
     } finally {
-      setSaving(false);
+      setSubmitting(false);
     }
   };
 
@@ -132,7 +192,7 @@ export default function SelfEvaluationPage() {
           <div>
             <div className="card-title">Phiếu tự đánh giá điểm rèn luyện</div>
             <div className="card-subtitle">
-              Chọn học kỳ, tự chấm điểm theo 5 nhóm tiêu chí và đính kèm minh chứng cụ thể.
+              Chọn học kỳ, tự chấm điểm theo 5 nhóm tiêu chí — mọi thay đổi sẽ tự động lưu nháp.
             </div>
           </div>
 
@@ -186,24 +246,29 @@ export default function SelfEvaluationPage() {
           </div>
 
           {!isLocked && (
-            <div className="flex-row" style={{ width: 'auto' }}>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                disabled={saving}
-                onClick={() => handleSave('draft')}
-              >
-                <Save size={16} />
-                <span>Lưu nháp</span>
-              </button>
+            <div className="flex-row" style={{ gap: 12 }}>
+              {autoSaveState === 'saving' && (
+                <span className="badge badge-blue">
+                  <Loader2 size={13} className="spin-icon" /> Đang tự động lưu nháp...
+                </span>
+              )}
+              {autoSaveState === 'saved' && (
+                <span className="badge badge-emerald">
+                  <CheckCircle2 size={13} /> Đã tự lưu nháp ({lastSavedAt})
+                </span>
+              )}
+              {autoSaveState === 'error' && (
+                <span className="badge badge-rose">Chưa thể tự lưu nháp</span>
+              )}
+
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={saving}
-                onClick={() => handleSave('submit')}
+                disabled={submitting}
+                onClick={handleSubmitForReview}
               >
                 <Send size={16} />
-                <span>Gửi xét duyệt</span>
+                <span>{submitting ? 'Đang gửi...' : 'Gửi xét duyệt'}</span>
               </button>
             </div>
           )}
@@ -294,6 +359,7 @@ export default function SelfEvaluationPage() {
                                 0,
                                 Math.min(c.max_score, Number(e.target.value) || 0)
                               );
+                              dirtyRef.current = true;
                               setScores((prev) => ({ ...prev, [c.id]: raw }));
                             }}
                           />
@@ -314,9 +380,10 @@ export default function SelfEvaluationPage() {
                           className="input"
                           placeholder="Ghi chú minh chứng (link giấy chứng nhận, tên hoạt động...)"
                           value={evidences[c.id] || ''}
-                          onChange={(e) =>
-                            setEvidences((prev) => ({ ...prev, [c.id]: e.target.value }))
-                          }
+                          onChange={(e) => {
+                            dirtyRef.current = true;
+                            setEvidences((prev) => ({ ...prev, [c.id]: e.target.value }));
+                          }}
                         />
                       </div>
                     </div>
@@ -335,7 +402,10 @@ export default function SelfEvaluationPage() {
               disabled={isLocked}
               placeholder="Trình bày thêm về các thành tích nổi bật hoặc minh chứng bổ sung..."
               value={studentNote}
-              onChange={(e) => setStudentNote(e.target.value)}
+              onChange={(e) => {
+                dirtyRef.current = true;
+                setStudentNote(e.target.value);
+              }}
             />
           </div>
         </div>

@@ -8,6 +8,8 @@ import {
   TrendingUp,
   ArrowRight,
   CalendarHeart,
+  Calendar,
+  MapPin,
   ShieldAlert,
 } from 'lucide-react';
 import { api } from '../api/client.js';
@@ -52,21 +54,7 @@ function StudentDashboard() {
       ? (approvedList.reduce((acc, e) => acc + (e.final_total || 0), 0) / approvedList.length).toFixed(1)
       : '—';
 
-  const groupSummary = [1, 2, 3, 4, 5].map((g) => {
-    const groupItems = (latest?.items || []).filter((i) => i.group_number === g);
-    const max = groupItems.reduce((a, i) => a + i.max_score, 0) || [20, 25, 20, 25, 10][g - 1];
-    const score = groupItems.reduce((a, i) => a + (i.approved_score ?? i.self_score ?? 0), 0);
-    const title =
-      groupItems[0]?.group_title ||
-      [
-        'Ý thức tham gia học tập',
-        'Chấp hành nội quy, quy chế',
-        'Hoạt động chính trị – xã hội',
-        'Ý thức công dân cộng đồng',
-        'Công tác cán bộ lớp, đoàn thể',
-      ][g - 1];
-    return { g, title, score, max };
-  });
+  const participatedActivities = activities.filter((a) => a.my_status === 'attended');
 
   return (
     <div>
@@ -149,33 +137,78 @@ function StudentDashboard() {
         <div className="card">
           <div className="card-header">
             <div>
-              <div className="card-title">Phân bổ 5 nhóm tiêu chí rèn luyện</div>
+              <div className="card-title">Hoạt động đã tham gia</div>
               <div className="card-subtitle">
-                {latest ? `Dữ liệu theo ${latest.semester_name}` : 'Chưa có dữ liệu tự đánh giá'}
+                Các sự kiện, phong trào bạn đã hoàn tất điểm danh và được cộng điểm rèn luyện
               </div>
             </div>
+            <Link to="/activities" className="btn btn-secondary btn-sm">
+              Xem tất cả
+            </Link>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {groupSummary.map((item) => {
-              const pct = Math.min(100, Math.round((item.score / item.max) * 100));
-              return (
-                <div key={item.g}>
-                  <div className="flex-between" style={{ marginBottom: 6 }}>
-                    <span className="text-sm fw-700">
-                      Nhóm {item.g}: {item.title}
-                    </span>
-                    <span className="text-sm fw-700" style={{ color: 'var(--primary)' }}>
-                      {item.score} / {item.max}đ
+          {participatedActivities.length === 0 ? (
+            <div
+              style={{
+                border: '1.5px dashed var(--border-light)',
+                borderRadius: 14,
+                background: 'var(--bg-canvas)',
+                padding: '38px 20px',
+                textAlign: 'center',
+              }}
+            >
+              <div
+                className="kpi-icon blue"
+                style={{ width: 48, height: 48, borderRadius: 14, margin: '0 auto 12px' }}
+              >
+                <CalendarHeart size={24} />
+              </div>
+              <div className="fw-700" style={{ fontSize: '0.96rem', marginBottom: 4 }}>
+                Chưa tham gia hoạt động nào
+              </div>
+              <p className="text-xs text-muted mb-3">
+                Hãy đăng ký và điểm danh các sự kiện phong trào của trường để tích lũy điểm rèn
+                luyện.
+              </p>
+              <Link to="/activities" className="btn btn-primary btn-sm">
+                Khám phá hoạt động
+              </Link>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {participatedActivities.map((act) => (
+                <div
+                  key={act.id}
+                  style={{
+                    padding: 14,
+                    borderRadius: 12,
+                    border: '1px solid var(--border-light)',
+                    background: 'var(--bg-canvas)',
+                  }}
+                >
+                  <div className="flex-between mb-1">
+                    <span className="badge badge-blue">Nhóm tiêu chí {act.criterion_group}</span>
+                    <span className="badge badge-emerald">
+                      <CheckCircle2 size={12} /> Đã hoàn tất (+{act.my_points_awarded || act.points}đ)
                     </span>
                   </div>
-                  <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${pct}%` }} />
+                  <div className="fw-700 text-sm mt-1">{act.title}</div>
+                  <div className="flex-row text-xs text-muted mt-1" style={{ gap: 14 }}>
+                    <span className="flex-row" style={{ gap: 4 }}>
+                      <Calendar size={13} /> {act.event_date}
+                      {(act.start_time || act.end_time) &&
+                        ` (${act.start_time || '—'} – ${act.end_time || '—'})`}
+                    </span>
+                    {act.location && (
+                      <span className="flex-row" style={{ gap: 4 }}>
+                        <MapPin size={13} /> {act.location}
+                      </span>
+                    )}
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="card">

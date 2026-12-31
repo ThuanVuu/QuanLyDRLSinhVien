@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Calendar,
+  Clock,
   MapPin,
   Users,
   Plus,
@@ -53,6 +54,8 @@ export default function ActivitiesPage() {
     criterionGroup: 3,
     points: 5,
     eventDate: '2026-05-20',
+    startTime: '08:00',
+    endTime: '11:30',
     location: '',
     maxParticipants: 100,
   });
@@ -369,6 +372,17 @@ export default function ActivitiesPage() {
                       Ngày tổ chức: <strong>{act.event_date}</strong>
                     </span>
                   </div>
+                  {(act.start_time || act.end_time) && (
+                    <div className="flex-row text-xs text-muted">
+                      <Clock size={14} />{' '}
+                      <span>
+                        Thời gian:{' '}
+                        <strong>
+                          {act.start_time || '—'} – {act.end_time || '—'}
+                        </strong>
+                      </span>
+                    </div>
+                  )}
                   <div className="flex-row text-xs text-muted">
                     <MapPin size={14} />{' '}
                     <span>
@@ -379,8 +393,6 @@ export default function ActivitiesPage() {
                     <Users size={14} />{' '}
                     <span>
                       Đăng ký: <strong>{act.registered_count}/{act.max_participants}</strong>
-                      {' · '}Đã điểm danh QR:{' '}
-                      <strong style={{ color: 'var(--emerald)' }}>{act.attended_count || 0}</strong>
                     </span>
                   </div>
                 </div>
@@ -566,7 +578,7 @@ export default function ActivitiesPage() {
                   </div>
                 </div>
 
-                <div className="grid-2" style={{ gap: 12 }}>
+                <div className="grid-3" style={{ gap: 12 }}>
                   <div className="form-group">
                     <label className="form-label">Ngày diễn ra *</label>
                     <input
@@ -578,14 +590,35 @@ export default function ActivitiesPage() {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Địa điểm</label>
+                    <label className="form-label">Giờ bắt đầu *</label>
                     <input
+                      type="time"
                       className="input"
-                      placeholder="Hội trường A1"
-                      value={form.location}
-                      onChange={(e) => setForm({ ...form, location: e.target.value })}
+                      required
+                      value={form.startTime}
+                      onChange={(e) => setForm({ ...form, startTime: e.target.value })}
                     />
                   </div>
+                  <div className="form-group">
+                    <label className="form-label">Giờ kết thúc *</label>
+                    <input
+                      type="time"
+                      className="input"
+                      required
+                      value={form.endTime}
+                      onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Địa điểm</label>
+                  <input
+                    className="input"
+                    placeholder="Hội trường A1"
+                    value={form.location}
+                    onChange={(e) => setForm({ ...form, location: e.target.value })}
+                  />
                 </div>
               </div>
               <div className="modal-footer">
@@ -627,6 +660,12 @@ export default function ActivitiesPage() {
                 <span className="badge badge-emerald">
                   +{qrModal.activity.points} điểm rèn luyện
                 </span>
+                {(qrModal.activity.start_time || qrModal.activity.end_time) && (
+                  <span className="badge badge-slate">
+                    <Clock size={12} /> {qrModal.activity.start_time || '—'} –{' '}
+                    {qrModal.activity.end_time || '—'} ({qrModal.activity.event_date})
+                  </span>
+                )}
               </div>
 
               <div
@@ -652,7 +691,7 @@ export default function ActivitiesPage() {
                 thống để điểm danh hoàn tất và tự động cộng điểm.
               </p>
 
-              <div className="flex-row mb-4" style={{ justifyContent: 'center' }}>
+              <div className="flex-row" style={{ justifyContent: 'center' }}>
                 <a
                   href={qrModal.qr.qrDataUrl}
                   download={`QR-su-kien-${qrModal.activity.id}.png`}
@@ -675,59 +714,6 @@ export default function ActivitiesPage() {
                 >
                   <RefreshCw size={14} /> Tạo lại mã mới
                 </button>
-              </div>
-
-              {/* Danh sách sinh viên đã quét QR hoàn tất */}
-              <div
-                style={{
-                  textAlign: 'left',
-                  padding: 14,
-                  borderRadius: 12,
-                  background: 'var(--bg-canvas)',
-                  border: '1px solid var(--border-light)',
-                }}
-              >
-                <div className="flex-between mb-2">
-                  <span className="text-xs fw-700">
-                    Sinh viên đã quét QR hoàn tất ({qrModal.attendees?.length || 0})
-                  </span>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => openQrModal(qrModal.activity.id)}
-                  >
-                    <RefreshCw size={13} /> Cập nhật
-                  </button>
-                </div>
-
-                {!qrModal.attendees?.length ? (
-                  <div className="text-xs text-muted">Chưa có sinh viên nào quét mã điểm danh.</div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 160, overflowY: 'auto' }}>
-                    {qrModal.attendees.map((att) => (
-                      <div
-                        key={att.id}
-                        className="flex-between"
-                        style={{
-                          padding: '6px 10px',
-                          background: '#ffffff',
-                          borderRadius: 8,
-                          border: '1px solid var(--border-subtle)',
-                        }}
-                      >
-                        <div>
-                          <div className="text-xs fw-700">{att.full_name}</div>
-                          <div className="text-xs text-muted">
-                            {att.student_code} · {att.class_name}
-                          </div>
-                        </div>
-                        <span className="badge badge-emerald">
-                          <CheckCircle2 size={12} /> +{att.points_awarded}đ
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             </div>
 

@@ -798,6 +798,10 @@ a {
   to { transform: rotate(360deg); }
 }
 
+.spin-icon {
+  animation: spin 0.9s linear infinite;
+}
+
 /* ===== Tablet & Mobile Web Responsive ===== */
 @media (max-width: 1080px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
