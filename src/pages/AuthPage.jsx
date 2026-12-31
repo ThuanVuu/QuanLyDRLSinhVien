@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  GraduationCap,
   Eye,
   EyeOff,
   AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import SchoolLogo from '../components/SchoolLogo.jsx';
 
 function getPasswordStrength(pw) {
   let score = 0;
@@ -81,14 +81,12 @@ export default function AuthPage() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-brand-header">
-          <div className="brand-logo" style={{ width: 48, height: 48, borderRadius: 14 }}>
-            <GraduationCap size={26} />
-          </div>
+          <SchoolLogo size={56} />
           <div>
-            <div style={{ fontSize: '1.22rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
-              UniScore DRL
+            <div style={{ fontSize: '1.12rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
+              Trường Cao Đẳng Kinh Tế TP.HCM
             </div>
-            <div className="text-xs text-muted">Cổng Quản Lý Điểm Rèn Luyện Sinh Viên</div>
+            <div className="text-xs text-muted">Cổng Quản Lý Điểm Rèn Luyện Sinh Viên (HCE)</div>
           </div>
         </div>
 
@@ -141,7 +139,7 @@ export default function AuthPage() {
                   type="email"
                   autoComplete="email"
                   className="input"
-                  placeholder="sv001@uniscore.edu.vn"
+                  placeholder="sv001@kthcm.edu.vn"
                   value={loginForm.email}
                   onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
                   required
@@ -207,21 +205,21 @@ export default function AuthPage() {
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => fillDemo('admin@uniscore.edu.vn', 'Admin@123456')}
+                    onClick={() => fillDemo('admin@kthcm.edu.vn', 'Admin@123456')}
                   >
                     Admin
                   </button>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => fillDemo('creator@uniscore.edu.vn', 'Creator@123456')}
+                    onClick={() => fillDemo('creator@kthcm.edu.vn', 'Creator@123456')}
                   >
                     Creator
                   </button>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => fillDemo('sv001@uniscore.edu.vn', 'Student@123')}
+                    onClick={() => fillDemo('sv001@kthcm.edu.vn', 'Student@123')}
                   >
                     Sinh viên 01
                   </button>
@@ -261,7 +259,7 @@ export default function AuthPage() {
                   type="email"
                   autoComplete="email"
                   className="input"
-                  placeholder="sinhvien@uniscore.edu.vn"
+                  placeholder="sinhvien@kthcm.edu.vn"
                   value={regForm.email}
                   onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
                   required
@@ -358,7 +356,7 @@ export default function AuthPage() {
       </div>
 
       <div className="text-xs text-muted" style={{ marginTop: 20, textAlign: 'center' }}>
-        © 2026 UniScore — Hệ thống Quản lý Điểm Rèn Luyện Sinh Viên
+        © 2026 Trường Cao Đẳng Kinh Tế TP.HCM — Hệ thống Quản lý Điểm Rèn Luyện Sinh Viên
       </div>
     </div>
   );

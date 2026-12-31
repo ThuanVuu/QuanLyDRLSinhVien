@@ -40,7 +40,7 @@ export default function ProfilePage() {
             </div>
             <div>
               <div className="card-title">Thông tin tài khoản</div>
-              <div className="card-subtitle">Hồ sơ định danh trong hệ thống UniScore</div>
+              <div className="card-subtitle">Hồ sơ định danh Trường Cao Đẳng Kinh Tế TP.HCM</div>
             </div>
           </div>
           <RoleBadge role={user?.role} />

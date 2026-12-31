@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="hceBg" x1="12" y1="10" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+    <linearGradient id="hceGold" x1="48" y1="16" x2="72" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Nền khiên bo góc đỏ đô đặc trưng HCE -->
+  <rect x="6" y="6" width="108" height="108" rx="26" fill="url(#hceBg)"/>
+  <rect x="11" y="11" width="98" height="98" rx="21" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+
+  <!-- Ngọn lửa tri thức phía trên -->
+  <path
+    d="M60 20C64 27 71 32 71 40C71 46.2 66.1 51 60 51C53.9 51 49 46.2 49 40C49 35.4 51.8 31.6 54.4 28.4C54.9 31.4 56.8 33.2 58.6 33.2C56.8 28.8 57.6 23.8 60 20Z"
+    fill="url(#hceGold)"
+  />
+
+  <!-- Trang sách mở -->
+  <path
+    d="M27 56C38 52 49 53 58 58V74C49 69 38 68 27 71V56Z"
+    fill="#FFFFFF"
+    fill-opacity="0.96"
+  />
+  <path
+    d="M93 56C82 52 71 53 62 58V74C71 69 82 68 93 71V56Z"
+    fill="#FFFFFF"
+    fill-opacity="0.96"
+  />
+  <rect x="58.5" y="57.5" width="3" height="17" rx="1.5" fill="#FDE68A"/>
+
+  <!-- Tên viết tắt HCE -->
+  <text
+    x="60"
+    y="96"
+    text-anchor="middle"
+    fill="#FFFFFF"
+    font-family="Plus Jakarta Sans, Arial, sans-serif"
+    font-size="22"
+    font-weight="800"
+    letter-spacing="2"
+  >
+    HCE
+  </text>
+</svg>

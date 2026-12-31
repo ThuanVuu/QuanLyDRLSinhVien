@@ -1,4 +1,4 @@
-# UniScore DRL — Frontend (React + Vite)
+# Trường Cao Đẳng Kinh Tế TP.HCM (HCE) — Frontend (React + Vite)
 
 Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**, thiết kế theo phong cách **tông màu trắng chủ đạo, hiện đại, hài hòa**, tương thích mượt mà trên cả **Desktop** và **Mobile Web (PWA)**.
 
@@ -33,6 +33,7 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
 ```text
 frontend/
 ├── public/
+│   ├── hce-logo.svg              # Logo Trường Cao Đẳng Kinh Tế TP.HCM (HCE)
 │   ├── manifest.webmanifest      # Cấu hình PWA cho Mobile Web
 │   └── campus-hero.jpg
 ├── src/
@@ -42,6 +43,7 @@ frontend/
 │   │   ├── Layout.jsx            # Sidebar Desktop + Mobile Bottom Nav
 │   │   ├── ProtectedRoute.jsx    # Bảo vệ route theo đăng nhập & vai trò
 │   │   ├── QrScannerModal.jsx    # Quét mã QR bằng camera (html5-qrcode) + nhập tay
+│   │   ├── SchoolLogo.jsx        # Component hiển thị logo HCE
 │   │   └── StatusBadge.jsx       # Badge trạng thái, xếp loại & vai trò
 │   ├── context/
 │   │   └── AuthContext.jsx       # Trạng thái người dùng & Toast notifications
@@ -98,6 +100,6 @@ npm run preview
 ---
 
 ## Tài khoản dùng thử
-- **Admin:** `admin@uniscore.edu.vn` / `Admin@123456`
-- **Creator:** `creator@uniscore.edu.vn` / `Creator@123456`
-- **Sinh viên:** `sv001@uniscore.edu.vn` / `Student@123`
+- **Admin:** `admin@kthcm.edu.vn` / `Admin@123456`
+- **Creator:** `creator@kthcm.edu.vn` / `Creator@123456`
+- **Sinh viên:** `sv001@kthcm.edu.vn` / `Student@123`

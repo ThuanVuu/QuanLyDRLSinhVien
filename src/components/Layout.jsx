@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  GraduationCap,
   LayoutDashboard,
   ClipboardCheck,
   CalendarHeart,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { RoleBadge } from './StatusBadge.jsx';
+import SchoolLogo from './SchoolLogo.jsx';
 
 const PAGE_TITLES = {
   '/': 'Tổng quan điểm rèn luyện',
@@ -39,7 +39,7 @@ export default function Layout() {
     .join('')
     .toUpperCase();
 
-  const pageTitle = PAGE_TITLES[location.pathname] || 'UniScore';
+  const pageTitle = PAGE_TITLES[location.pathname] || 'Cao Đẳng Kinh Tế TP.HCM';
   const closeMobile = () => setSidebarOpen(false);
 
   const isAdmin = user?.role === 'admin';
@@ -82,11 +82,11 @@ export default function Layout() {
 
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-brand">
-          <div className="brand-logo">
-            <GraduationCap size={22} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div className="brand-title">UniScore DRL</div>
+          <SchoolLogo size={40} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="brand-title" style={{ fontSize: '0.92rem', lineHeight: 1.25 }}>
+              Cao Đẳng Kinh Tế TP.HCM
+            </div>
             <div className="brand-subtitle">Quản lý Điểm Rèn Luyện</div>
           </div>
           <button
