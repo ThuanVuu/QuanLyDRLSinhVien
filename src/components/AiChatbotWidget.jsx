@@ -53,7 +53,7 @@ function getWelcomeMessage(user) {
     return `Xin chào **${user.fullName}**! Tôi là **Trợ lý AI HCE DRL**.\n\nVới quyền **Quản trị viên**, tôi có thể giúp bạn:\n- **Rà soát bảo mật tài khoản** trực tiếp từ Nhật ký bảo mật & báo cáo cảnh báo bất thường\n- **Tra cứu thống kê** tổng quan ĐRL, tài khoản, sự kiện trong cơ sở dữ liệu\n- **Hướng dẫn sử dụng** các tính năng trên hệ thống\n\nBạn cần tôi kiểm tra nội dung nào?`;
   }
   if (user?.role === 'creator') {
-    return `Xin chào **${user.fullName}**! Tôi là **Trợ lý AI HCE DRL**.\n\nVới quyền **Ban tổ chức**, tôi có thể giúp bạn:\n- **Tạo hoạt động phong trào mới** kèm mã QR điểm danh (tôi sẽ hỏi kỹ thông tin và xác nhận với bạn trước khi lưu)\n- **Tra cứu học kỳ & sự kiện** hiện đang có trên hệ thống\n- **Hướng dẫn** lấy mã QR, tải file `.xlsx` và đối chiếu điểm danh\n\nBạn muốn tôi hỗ trợ gì hôm nay?`;
+    return `Xin chào **${user.fullName}**! Tôi là **Trợ lý AI HCE DRL**.\n\nVới quyền **Ban tổ chức**, tôi có thể giúp bạn:\n- **Tạo hoạt động phong trào mới** kèm mã QR điểm danh (tôi sẽ hỏi kỹ thông tin và xác nhận với bạn trước khi lưu)\n- **Tra cứu học kỳ & sự kiện** hiện đang có trên hệ thống\n- **Hướng dẫn** lấy mã QR, tải file \`.xlsx\` và đối chiếu điểm danh\n\nBạn muốn tôi hỗ trợ gì hôm nay?`;
   }
   return `Xin chào **${user?.fullName || 'bạn'}**! Tôi là **Trợ lý AI HCE DRL**.\n\nTôi có thể giúp bạn:\n- **Gợi ý các hoạt động phong trào đang mở** phù hợp để cộng điểm rèn luyện\n- **Tra cứu nhanh tình hình ĐRL** và hoạt động bạn đã tham gia\n- **Hướng dẫn sử dụng trang web** (tự đánh giá ĐRL, quét mã QR điểm danh, cập nhật avatar...)\n\nBạn đang quan tâm điều gì?`;
 }
