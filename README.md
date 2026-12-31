@@ -1,31 +1,34 @@
 # Trường Cao Đẳng Kinh Tế TP.HCM (HCE) — Frontend (React + Vite)
 
-Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**, thiết kế theo phong cách **tông màu trắng chủ đạo, hiện đại, hài hòa**, tương thích mượt mà trên cả **Desktop** và **Mobile Web (PWA)**.
+Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**, thiết kế theo phong cách **tông màu trắng chủ đạo, hiện đại, hài hòa** với font chữ **Open Sans**, tương thích mượt mà trên cả **Desktop** và **Mobile Web (PWA)**.
 
 ---
 
 ## Tính năng nổi bật
 
 - **Giao diện tối ưu cho cả Desktop & Mobile Web**:
-  - Desktop: Thanh sidebar tinh gọn bên trái, lưới KPI và bảng quản lý rõ ràng.
+  - Desktop: Thanh sidebar tinh gọn bên trái (bấm thẻ tài khoản ở góc dưới để mở nhanh trang Hồ sơ & Mật khẩu), lưới KPI và bảng quản lý rõ ràng.
   - Mobile Web: Thanh điều hướng dưới cùng (**Mobile Bottom Nav**) hỗ trợ `safe-area-inset` trên iOS, modal trượt kiểu **Bottom Sheet**, nút bấm/ô nhập tối ưu cảm ứng (`>= 44px`, font `16px` chống auto-zoom trên iOS Safari) và hỗ trợ thêm ra màn hình chính (**PWA Manifest**).
+  - Độ ổn định cao khi chạy trên GitHub Pages: hỗ trợ timeout kết nối thông minh khi Render khởi động lại, màn hình chờ có logo HCE, định tuyến không phân biệt hoa/thường (`resolveRouterBasename`) và `AppErrorBoundary` chống trắng trang.
 - **Đăng nhập & Đăng ký bảo mật**:
-  - Màn hình xác thực căn giữa gọn gàng, tự động gắn sẵn đuôi **`@kthcm.edu.vn`** khi tạo tài khoản sinh viên, thanh đo độ mạnh mật khẩu trực quan, ẩn/hiện mật khẩu và nút điền nhanh tài khoản dùng thử (`Admin`, `Creator`, `Sinh viên`).
-  - Giao tiếp API qua cookie `HttpOnly` (`credentials: 'include'`, `cache: 'no-store'`) kết hợp fallback `Authorization: Bearer` (lưu tạm trong `sessionStorage` theo phiên tab) để tương thích mượt với Safari iOS/macOS khi chặn third-party cookie và luôn tải dữ liệu mới nhất, kèm header chống CSRF (`X-Requested-With: XMLHttpRequest`).
+  - Màn hình xác thực căn giữa gọn gàng, tự động gắn sẵn đuôi **`@kthcm.edu.vn`** khi tạo tài khoản sinh viên, thanh đo độ mạnh mật khẩu trực quan, ẩn/hiện mật khẩu và nút điền nhanh tài khoản dùng thử (`Admin`, `Ban tổ chức`, `Sinh viên 01`).
+  - Giao tiếp API qua cookie `HttpOnly` (`credentials: 'include'`, `cache: 'no-store'`) kết hợp fallback `Authorization: Bearer` (lưu tạm trong `sessionStorage` theo phiên tab) để tương thích mượt với Safari iOS/macOS khi chặn third-party cookie, kèm header chống CSRF (`X-Requested-With: XMLHttpRequest`).
 - **Không gian Sinh viên (`user`)**:
-  - Dashboard tổng quan điểm rèn luyện, danh sách **Hoạt động đã tham gia** (có placeholder khi chưa tham gia hoạt động nào) và lịch sử phiếu điểm.
-  - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, **tự động lưu nháp khi có thay đổi**, tự quay về trang Tổng quan cùng thông báo xác nhận sau khi gửi xét duyệt).
-  - Trang **Sự kiện & Hoạt động**: Xem thời gian bắt đầu – kết thúc sự kiện, đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
+  - Dashboard tổng quan điểm rèn luyện, cảnh báo phiếu đang chờ duyệt kèm nút chỉnh sửa nhanh, danh sách **Hoạt động đã tham gia** (có placeholder khi chưa tham gia) và lịch sử phiếu điểm.
+  - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, **tự động lưu nháp khi có thay đổi**, tự quay về trang Tổng quan cùng thông báo xác nhận sau khi gửi xét duyệt; khóa chỉnh sửa khi đã được phê duyệt).
+  - Trang **Sự kiện & Hoạt động**: Hiển thị ngày tổ chức theo định dạng `dd/mm/yy` kèm khung giờ bắt đầu – kết thúc, đăng ký / hủy đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
 - **Không gian Ban tổ chức (`creator`)**:
-  - Trang **Tổng quan Ban tổ chức** riêng biệt: 4 chỉ số KPI tổ chức sự kiện (tổng sự kiện, tổng lượt đăng ký & tỷ lệ lấp đầy, đã điểm danh, chưa điểm danh), cảnh báo sự kiện sắp đầy chỗ / cần đối chiếu, tiến độ đăng ký & điểm danh từng sự kiện và phân bổ sự kiện theo 5 nhóm tiêu chí (kèm gợi ý nhóm tiêu chí còn thiếu).
+  - Trang **Tổng quan Ban tổ chức (`CreatorDashboard`)** riêng biệt: 4 chỉ số KPI tổ chức sự kiện (tổng sự kiện, tổng lượt đăng ký & tỷ lệ lấp đầy, đã điểm danh, chưa điểm danh), cảnh báo sự kiện sắp đầy chỗ / cần đối chiếu, tiến độ đăng ký & điểm danh từng sự kiện và phân bổ sự kiện theo 5 nhóm tiêu chí (kèm gợi ý nhóm tiêu chí còn thiếu).
   - Không có mục **Tự đánh giá ĐRL**, không đăng ký/quét QR tham gia phong trào như sinh viên và không có quyền quản trị `/admin/*`.
-  - Có quyền **Tạo / Chỉnh sửa / Xóa sự kiện**, **Lấy / tải / tạo lại mã QR điểm danh**, **đối chiếu điểm danh (Excel / CSV / Google Sheets)** và xem / tải **danh sách sinh viên đăng ký (.XLSX / .CSV)**.
+  - Có quyền **Tạo / Chỉnh sửa / Xóa sự kiện**, **Lấy / tải / tạo lại mã QR điểm danh**, **đối chiếu điểm danh (Excel / CSV / Google Sheets)** và xem / tải **danh sách sinh viên đăng ký (.XLSX có checkbox tick trực tiếp / .CSV)**.
 - **Không gian Quản trị viên (`admin`)**:
-  - Dashboard thống kê toàn trường, **đồ thị đường phân bố số lượng sinh viên theo từng xếp loại ĐRL** và nhật ký hoạt động gần đây.
-  - **Tạo sự kiện, Cấp mã QR & Đối chiếu điểm danh**: Xem ảnh QR lớn, tải ảnh PNG, sao chép link điểm danh, tạo lại mã QR mới, **tải tệp CSV / Excel / link Google Sheets lên đối chiếu điểm danh** và tải danh sách sinh viên (.XLSX / .CSV).
+  - Dashboard thống kê toàn trường, **đồ thị đường phân bố số lượng sinh viên theo từng xếp loại ĐRL** và nhật ký hoạt động gần đây (hiển thị theo giờ Việt Nam).
+  - **Quản lý sự kiện, Cấp mã QR & Đối chiếu điểm danh**: Tạo / chỉnh sửa / xóa sự kiện, xem & tải ảnh QR PNG, sao chép link điểm danh, tạo lại mã QR mới, **tải tệp CSV / Excel / link Google Sheets lên đối chiếu điểm danh** và tải danh sách sinh viên (.XLSX / .CSV).
   - **Xét duyệt phiếu điểm & Học kỳ**: Chỉ hiển thị phiếu đã gửi xét duyệt (ẩn bản nháp); khóa không cho sinh viên nộp lại sau khi đã phê duyệt; mở/đóng đợt đánh giá.
   - **Quản lý tài khoản & Phân quyền**: Tạo tài khoản, **chỉnh sửa thông tin tài khoản** (chỉ `admin`), đổi vai trò (`Sinh viên` / `Ban tổ chức` / `Quản trị viên`), khóa hoặc mở khóa tài khoản.
   - **Nhật ký bảo mật**: Tách 2 mục riêng — **Nhật ký Admin & Ban tổ chức** và **Rà soát tài khoản Sinh viên** (đều có thanh tìm kiếm theo tên tài khoản / email / hành động và bộ lọc theo khoảng ngày tháng).
+- **Hồ sơ & Đổi ảnh đại diện (`/profile`)**:
+  - Tất cả tài khoản đều có thể đổi mật khẩu và tải lên ảnh đại diện (Avatar) kèm khung xem trước, kéo căn vị trí, thu phóng và xoay trước khi xác nhận; quyền sửa thông tin cá nhân chỉ dành cho Admin.
 - **Trợ lý AI Chatbot (Gemini 3.5 Flash-Lite)**:
   - Nút nổi **Trợ lý AI** ở góc dưới phải (tự điều chỉnh vị trí trên Mobile Web) luôn sẵn sàng trên mọi trang sau khi đăng nhập.
   - Tự động điều chỉnh năng lực & gợi ý nhanh theo vai trò: **Admin** (rà soát bảo mật từ nhật ký & báo cáo trực tiếp), **Ban tổ chức** (hỏi kỹ thông tin, xác nhận và tạo sự kiện kèm thẻ mã QR ngay trong khung chat), **Sinh viên** (gợi ý hoạt động đang mở phù hợp & xem tình hình ĐRL), cùng hướng dẫn sử dụng trang web cho mọi người dùng.
@@ -36,49 +39,53 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
 
 ```text
 frontend/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml                # GitHub Actions tự động build & deploy lên GitHub Pages
 ├── public/
-│   ├── hce-logo.svg              # Logo Trường Cao Đẳng Kinh Tế TP.HCM (HCE)
-│   ├── manifest.webmanifest      # Cấu hình PWA cho Mobile Web
-│   └── campus-hero.jpg
+│   ├── hce-logo.svg                  # Logo Trường Cao Đẳng Kinh Tế TP.HCM (HCE)
+│   └── manifest.webmanifest          # Cấu hình PWA cho Mobile Web
 ├── src/
 │   ├── api/
-│   │   └── client.js             # Fetch wrapper (credentials: include + CSRF header)
+│   │   └── client.js                 # Fetch wrapper (credentials: include, Bearer fallback, CSRF & timeout)
 │   ├── components/
-│   │   ├── AiChatbotWidget.jsx   # Widget Trợ lý AI (Gemini 3.5 Flash-Lite) truy vấn CSDL theo quyền, hiển thị thẻ QR khi tạo sự kiện
-│   │   ├── AttendanceImportModal.jsx # Modal đối chiếu điểm danh CSV/Excel/Google Sheets (tự đóng & hiện banner thống kê khi thành công, giữ mở báo lỗi chi tiết khi sai cột)
-│   │   ├── AvatarUploadModal.jsx # Tải ảnh đại diện có placeholder xem trước, kéo căn vị trí, thu phóng & xoay trước khi xác nhận
-│   │   ├── Layout.jsx            # Sidebar Desktop + Mobile Bottom Nav
-│   │   ├── ProtectedRoute.jsx    # Bảo vệ route theo đăng nhập & vai trò
-│   │   ├── QrScannerModal.jsx    # Quét mã QR bằng camera (html5-qrcode) + nhập tay
-│   │   ├── RegistrationsModal.jsx# Danh sách SV & xuất Excel (.XLSX) / .CSV với checkbox trạng thái ☑ / ☐
-│   │   ├── SchoolLogo.jsx        # Component hiển thị logo HCE
-│   │   └── StatusBadge.jsx       # Badge trạng thái, xếp loại & vai trò
-│   ├── utils/
-│   │   ├── dateFormat.js         # Chuẩn hóa định dạng ngày tổ chức sự kiện sang dd/mm/yy
-│   │   └── excelExport.js        # Xuất file Excel định dạng đẹp (xlsx-js-style + jszip native Checkbox tick trực tiếp), CSV & đọc tệp đối chiếu
+│   │   ├── AiChatbotWidget.jsx       # Widget Trợ lý AI (Gemini 3.5 Flash-Lite) truy vấn CSDL & thẻ QR
+│   │   ├── AttendanceImportModal.jsx # Modal đối chiếu điểm danh CSV / Excel / Google Sheets
+│   │   ├── AvatarUploadModal.jsx     # Tải ảnh đại diện có xem trước, kéo căn chỉnh, thu phóng & xoay
+│   │   ├── Layout.jsx                # Sidebar Desktop, Topbar, Mobile Bottom Nav & nhúng AiChatbotWidget
+│   │   ├── ProtectedRoute.jsx        # Bảo vệ route theo trạng thái đăng nhập & vai trò (kèm màn hình chờ HCE)
+│   │   ├── QrScannerModal.jsx        # Quét mã QR bằng camera (html5-qrcode) & nhập tay
+│   │   ├── RegistrationsModal.jsx    # Danh sách SV đăng ký & xuất Excel (.XLSX checkbox) / .CSV
+│   │   ├── SchoolLogo.jsx            # Component hiển thị logo HCE
+│   │   └── StatusBadge.jsx           # Badge trạng thái phiếu, xếp loại ĐRL & vai trò
 │   ├── context/
-│   │   └── AuthContext.jsx       # Trạng thái người dùng & Toast notifications
+│   │   └── AuthContext.jsx           # Trạng thái đăng nhập, timeout khởi tạo phiên & Toast notifications
 │   ├── pages/
-│   │   ├── AuthPage.jsx          # Đăng nhập & Tạo tài khoản
-│   │   ├── DashboardPage.jsx     # Tổng quan (tự đổi theo vai trò)
-│   │   ├── SelfEvaluationPage.jsx# Tự đánh giá 5 nhóm tiêu chí
-│   │   ├── ActivitiesPage.jsx    # Sự kiện, cấp mã QR & quét QR điểm danh
-│   │   ├── CheckInPage.jsx       # Trang tự động điểm danh khi quét QR từ camera máy
-│   │   ├── AdminReviewsPage.jsx  # Xét duyệt phiếu điểm & Quản lý học kỳ
-│   │   ├── AdminUsersPage.jsx    # Quản lý tài khoản & Phân quyền RBAC
-│   │   ├── AdminSecurityPage.jsx # Nhật ký bảo mật hệ thống
-│   │   └── ProfilePage.jsx       # Hồ sơ cá nhân & Đổi mật khẩu
+│   │   ├── ActivitiesPage.jsx        # Sự kiện: tạo/sửa/xóa, cấp QR, đối chiếu điểm danh & quét QR
+│   │   ├── AdminReviewsPage.jsx      # Xét duyệt phiếu điểm (ẩn bản nháp) & quản lý học kỳ
+│   │   ├── AdminSecurityPage.jsx     # Nhật ký bảo mật 2 tab kèm tìm kiếm & lọc theo ngày tháng
+│   │   ├── AdminUsersPage.jsx        # Quản lý, tạo, sửa thông tin, phân quyền & khóa tài khoản
+│   │   ├── AuthPage.jsx              # Đăng nhập & tạo tài khoản (@kthcm.edu.vn)
+│   │   ├── CheckInPage.jsx           # Trang tự động điểm danh khi quét QR từ camera điện thoại
+│   │   ├── DashboardPage.jsx         # Tổng quan riêng cho 3 vai trò (Admin biểu đồ đường, Creator sự kiện, SV)
+│   │   ├── ProfilePage.jsx           # Hồ sơ cá nhân, đổi ảnh đại diện & đổi mật khẩu
+│   │   └── SelfEvaluationPage.jsx    # Tự đánh giá 5 nhóm tiêu chí (tự động lưu nháp & khóa khi đã duyệt)
 │   ├── styles/
-│   │   └── theme.css             # Hệ thống thiết kế tông trắng & responsive Mobile Web
-│   ├── App.jsx
-│   └── main.jsx
-├── .github/workflows/deploy.yml  # Tự động build & deploy lên GitHub Pages
-├── index.html
-├── .env.example                  # Mẫu biến môi trường VITE_API_URL
-├── .env.production               # Cấu hình sẵn URL Backend Render cho bản production
-├── vercel.json                   # Rewrite SPA cho React Router khi deploy Vercel
-├── vite.config.js                # Proxy /api -> http://localhost:4001 & host: true
-└── package.json
+│   │   └── theme.css                 # Hệ thống thiết kế tông trắng, font Open Sans, Chatbot & Mobile Web
+│   ├── utils/
+│   │   ├── dateFormat.js             # Chuẩn hóa định dạng ngày tổ chức sự kiện sang dd/mm/yy
+│   │   └── excelExport.js            # Xuất Excel định dạng đẹp (native checkbox .xlsx), CSV & đọc file đối chiếu
+│   ├── App.jsx                       # Khai báo Routes, AppErrorBoundary & resolveRouterBasename
+│   └── main.jsx                      # Điểm khởi chạy React 19
+├── .env.example                      # Mẫu biến môi trường VITE_API_URL
+├── .env.production                   # Cấu hình sẵn URL Backend Render cho bản production
+├── .gitignore
+├── index.html                        # Nhúng Google Fonts Open Sans, favicon HCE & PWA meta tags
+├── package.json
+├── package-lock.json
+├── README.md
+├── vercel.json                       # Rewrite SPA cho React Router khi deploy Vercel
+└── vite.config.js                    # Cấu hình base path, proxy /api -> http://localhost:4001 & host: true
 ```
 
 ---
@@ -111,6 +118,6 @@ npm run preview
 ---
 
 ## Tài khoản dùng thử
-- **Admin:** `admin@kthcm.edu.vn` / `Admin@123456`
-- **Creator:** `creator@kthcm.edu.vn` / `Creator@123456`
-- **Sinh viên:** `sv001@kthcm.edu.vn` / `Student@123`
+- **Quản trị viên (`admin`):** `admin@kthcm.edu.vn` / `Admin@123456`
+- **Ban tổ chức (`creator`):** `creator@kthcm.edu.vn` / `Creator@123456`
+- **Sinh viên (`user`):** `sv001@kthcm.edu.vn` / `Student@123`
