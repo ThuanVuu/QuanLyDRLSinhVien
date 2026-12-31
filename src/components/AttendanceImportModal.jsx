@@ -32,8 +32,8 @@ export default function AttendanceImportModal({ activity, onClose, onImported })
     try {
       const res = await api.get(`/activities/${activity.id}/registrations`);
       if (type === 'xlsx') {
-        exportStyledExcel(res.activity || activity, res.registrations || []);
-        addToast('Đã tải file Excel định dạng đẹp (.xlsx)!', 'success');
+        await exportStyledExcel(res.activity || activity, res.registrations || []);
+        addToast('Đã tải mẫu Excel (.xlsx) có sẵn checkbox tick trực tiếp!', 'success');
       } else {
         exportCsvFile(res.activity || activity, res.registrations || []);
         addToast('Đã tải file CSV (.csv)!', 'success');

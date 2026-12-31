@@ -24,9 +24,13 @@ export default function RegistrationsModal({
   const [regFilter, setRegFilter] = useState('all');
   const [regSearch, setRegSearch] = useState('');
 
-  const handleDownloadExcel = () => {
-    exportStyledExcel(modalData.activity, modalData.registrations);
-    addToast('Đã tải file Excel định dạng đẹp (.xlsx)!', 'success');
+  const handleDownloadExcel = async () => {
+    try {
+      await exportStyledExcel(modalData.activity, modalData.registrations);
+      addToast('Đã tải file Excel (.xlsx) với ô checkbox có thể tick trực tiếp!', 'success');
+    } catch {
+      addToast('Không thể tạo file Excel. Vui lòng thử lại.', 'error');
+    }
   };
 
   const handleDownloadCsv = () => {

@@ -1,4 +1,5 @@
 import XLSX from 'xlsx-js-style';
+import JSZip from 'jszip';
 
 export const EXPECTED_COLUMNS = [
   'STT',
@@ -22,7 +23,7 @@ export function formatDateTimeVi(iso) {
   }
 }
 
-function buildRowsArray(registrations) {
+function buildRowsArray(registrations, { useBooleanCheckbox = false } = {}) {
   return (registrations || []).map((r, idx) => [
     idx + 1,
     r.student_code || '',
@@ -30,7 +31,7 @@ function buildRowsArray(registrations) {
     r.email || '',
     r.class_name || '',
     r.faculty || '',
-    r.has_checked_in ? '☑' : '☐',
+    useBooleanCheckbox ? Boolean(r.has_checked_in) : r.has_checked_in ? '☑' : '☐',
     r.points_awarded ?? 0,
     formatDateTimeVi(r.registered_at),
     formatDateTimeVi(r.checked_in_at),
@@ -44,12 +45,118 @@ const THIN_BORDER = {
   right: { style: 'thin', color: { rgb: 'CBD5E1' } },
 };
 
+const FEATURE_PROPERTY_BAG_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<FeaturePropertyBags xmlns="http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag">
+  <bag type="Checkbox"/>
+  <bag type="XFControls">
+    <bagId k="CellControl">0</bagId>
+  </bag>
+  <bag type="XFComplement">
+    <bagId k="XFControls">1</bagId>
+  </bag>
+  <bag type="XFComplements" extRef="XFComplementsMapperExtRef">
+    <a k="MappedFeaturePropertyBags"><bagId>2</bagId></a>
+  </bag>
+</FeaturePropertyBags>`;
+
+const CHECKBOX_XF_EXT =
+  '<extLst><ext uri="{C7286773-470A-42A8-94C5-96B5CB345126}" xmlns:xfpb="http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag"><xfpb:xfComplement i="0"/></ext></extLst>';
+
 /**
- * Xuất file Excel (.xlsx) định dạng đẹp mắt có tiêu đề Trường Cao Đẳng Kinh Tế TP.HCM,
- * màu header xanh dương hiện đại, viền rõ nét, zebra-striping và màu trạng thái điểm danh.
+ * Bổ sung OpenXML FeaturePropertyBag (chuẩn Microsoft Excel 2022+) vào file .xlsx
+ * để các ô Boolean ở cột G (từ dòng 6 trở đi) trở thành Checkbox thật có thể click tick/bỏ tick trực tiếp.
  */
-export function exportStyledExcel(activity, registrations) {
-  const dataRows = buildRowsArray(registrations);
+async function injectNativeExcelCheckboxes(xlsxArrayBuffer) {
+  const zip = await JSZip.loadAsync(xlsxArrayBuffer);
+
+  const sheetFile = zip.file('xl/worksheets/sheet1.xml');
+  const stylesFile = zip.file('xl/styles.xml');
+  const contentTypesFile = zip.file('[Content_Types].xml');
+  const relsFile = zip.file('xl/_rels/workbook.xml.rels');
+
+  if (!sheetFile || !stylesFile || !contentTypesFile || !relsFile) {
+    return new Blob([xlsxArrayBuffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+  }
+
+  // 1. Tìm tất cả chỉ số style (s="...") của các ô cột G từ dòng 6 trở đi có kiểu boolean (t="b")
+  const sheetXml = await sheetFile.async('string');
+  const checkboxStyleIndices = new Set();
+  const cellRegex = /<c\b([^>]*\br="G(\d+)"[^>]*)>/g;
+  let match;
+  while ((match = cellRegex.exec(sheetXml)) !== null) {
+    const attrs = match[1];
+    const rowNum = Number(match[2]);
+    if (rowNum >= 6 && /\bt="b"/.test(attrs)) {
+      const sMatch = attrs.match(/\bs="(\d+)"/);
+      if (sMatch) {
+        checkboxStyleIndices.add(Number(sMatch[1]));
+      }
+    }
+  }
+
+  if (checkboxStyleIndices.size > 0) {
+    // 2. Thêm xl/featurePropertyBag/featurePropertyBag.xml
+    zip.file('xl/featurePropertyBag/featurePropertyBag.xml', FEATURE_PROPERTY_BAG_XML);
+
+    // 3. Đăng ký ContentType trong [Content_Types].xml
+    let contentTypesXml = await contentTypesFile.async('string');
+    if (!contentTypesXml.includes('/xl/featurePropertyBag/featurePropertyBag.xml')) {
+      contentTypesXml = contentTypesXml.replace(
+        '</Types>',
+        '<Override PartName="/xl/featurePropertyBag/featurePropertyBag.xml" ContentType="application/vnd.ms-excel.featurepropertybag+xml"/></Types>'
+      );
+      zip.file('[Content_Types].xml', contentTypesXml);
+    }
+
+    // 4. Đăng ký Relationship trong xl/_rels/workbook.xml.rels
+    let relsXml = await relsFile.async('string');
+    if (!relsXml.includes('featurePropertyBag/featurePropertyBag.xml')) {
+      relsXml = relsXml.replace(
+        '</Relationships>',
+        '<Relationship Id="rIdFpb1" Type="http://schemas.microsoft.com/office/2022/11/relationships/FeaturePropertyBag" Target="featurePropertyBag/featurePropertyBag.xml"/></Relationships>'
+      );
+      zip.file('xl/_rels/workbook.xml.rels', relsXml);
+    }
+
+    // 5. Gắn <extLst> xfComplement vào đúng các thẻ <xf> trong <cellXfs> của xl/styles.xml
+    let stylesXml = await stylesFile.async('string');
+    stylesXml = stylesXml.replace(
+      /(<cellXfs\b[^>]*>)([\s\S]*?)(<\/cellXfs>)/,
+      (_full, openTag, inner, closeTag) => {
+        let idx = 0;
+        const updatedInner = inner.replace(
+          /<xf\b[^>]*\/>|<xf\b[^>]*>[\s\S]*?<\/xf>/g,
+          (xfTag) => {
+            const currentIdx = idx++;
+            if (!checkboxStyleIndices.has(currentIdx)) return xfTag;
+            if (xfTag.includes('C7286773-470A-42A8-94C5-96B5CB345126')) return xfTag;
+
+            if (xfTag.endsWith('/>')) {
+              return `${xfTag.slice(0, -2)}>${CHECKBOX_XF_EXT}</xf>`;
+            }
+            return xfTag.replace('</xf>', `${CHECKBOX_XF_EXT}</xf>`);
+          }
+        );
+        return `${openTag}${updatedInner}${closeTag}`;
+      }
+    );
+    zip.file('xl/styles.xml', stylesXml);
+  }
+
+  return zip.generateAsync({
+    type: 'blob',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+}
+
+/**
+ * Xuất file Excel (.xlsx) định dạng đẹp mắt có tiêu đề Trường Cao Đẳng Kinh Tế TP.HCM
+ * và ô Checkbox thật (có thể click tick/bỏ tick trực tiếp trong Excel 365/2024 & Google Sheets).
+ */
+export async function exportStyledExcel(activity, registrations) {
+  const dataRows = buildRowsArray(registrations, { useBooleanCheckbox: true });
   const attendedCount = (registrations || []).filter((r) => r.has_checked_in).length;
   const totalCount = (registrations || []).length;
 
@@ -66,14 +173,12 @@ export function exportStyledExcel(activity, registrations) {
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
 
-  // Gộp ô cho 3 dòng tiêu đề trên cùng (A1:J1, A2:J2, A3:J3)
   ws['!merges'] = [
     { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
     { s: { r: 1, c: 0 }, e: { r: 1, c: 9 } },
     { s: { r: 2, c: 0 }, e: { r: 2, c: 9 } },
   ];
 
-  // Độ rộng cột thoáng, dễ đọc khi in hoặc chỉnh tay
   ws['!cols'] = [
     { wch: 7 },  // STT
     { wch: 15 }, // MSSV
@@ -81,23 +186,21 @@ export function exportStyledExcel(activity, registrations) {
     { wch: 30 }, // Email
     { wch: 15 }, // Lớp
     { wch: 24 }, // Khoa
-    { wch: 25 }, // Trạng thái điểm danh
+    { wch: 24 }, // Trạng thái điểm danh (Checkbox)
     { wch: 12 }, // Điểm cộng
     { wch: 22 }, // Thời gian đăng ký
     { wch: 22 }, // Thời gian quét QR
   ];
 
-  // Chiều cao các dòng
   ws['!rows'] = [
-    { hpt: 30 }, // Row 1: Tên trường
-    { hpt: 24 }, // Row 2: Tiêu đề bảng
-    { hpt: 22 }, // Row 3: Thông tin sự kiện
-    { hpt: 10 }, // Row 4: Khoảng trống
-    { hpt: 30 }, // Row 5: Header 10 cột
-    ...dataRows.map(() => ({ hpt: 23 })),
+    { hpt: 30 },
+    { hpt: 24 },
+    { hpt: 22 },
+    { hpt: 10 },
+    { hpt: 30 },
+    ...dataRows.map(() => ({ hpt: 24 })),
   ];
 
-  // Style dòng 1: Tên trường (đỏ đô HCE trên nền hồng nhạt tinh tế)
   if (ws.A1) {
     ws.A1.s = {
       font: { name: 'Arial', sz: 14, bold: true, color: { rgb: '991B1B' } },
@@ -106,7 +209,6 @@ export function exportStyledExcel(activity, registrations) {
     };
   }
 
-  // Style dòng 2: Tiêu đề chính
   if (ws.A2) {
     ws.A2.s = {
       font: { name: 'Arial', sz: 12, bold: true, color: { rgb: '0F172A' } },
@@ -115,7 +217,6 @@ export function exportStyledExcel(activity, registrations) {
     };
   }
 
-  // Style dòng 3: Thông tin sự kiện
   if (ws.A3) {
     ws.A3.s = {
       font: { name: 'Arial', sz: 10, italic: true, color: { rgb: '475569' } },
@@ -124,7 +225,6 @@ export function exportStyledExcel(activity, registrations) {
     };
   }
 
-  // Style dòng 5 (index 4): Header 10 cột chuẩn
   for (let c = 0; c < EXPECTED_COLUMNS.length; c++) {
     const addr = XLSX.utils.encode_cell({ r: 4, c });
     if (ws[addr]) {
@@ -142,12 +242,11 @@ export function exportStyledExcel(activity, registrations) {
     }
   }
 
-  // Style các dòng dữ liệu (bắt đầu từ index 5)
   for (let i = 0; i < dataRows.length; i++) {
     const r = 5 + i;
     const isEven = i % 2 === 1;
     const baseFill = isEven ? 'F8FAFC' : 'FFFFFF';
-    const isAttended = dataRows[i][6] === '☑';
+    const isAttended = Boolean(dataRows[i][6]);
 
     for (let c = 0; c < EXPECTED_COLUMNS.length; c++) {
       const addr = XLSX.utils.encode_cell({ r, c });
@@ -164,21 +263,21 @@ export function exportStyledExcel(activity, registrations) {
         border: THIN_BORDER,
       };
 
-      // Cột Trạng thái điểm danh (c = 6) hiển thị ô checkbox ☑ / ☐ rõ nét
+      // Cột G (c = 6): dùng style riêng biệt cho ô Checkbox (màu xanh khi tick)
       if (c === 6) {
         cellStyle = {
-          ...cellStyle,
           font: {
             name: 'Arial',
-            sz: 14,
+            sz: 11,
             bold: true,
-            color: { rgb: isAttended ? '059669' : '94A3B8' },
+            color: { rgb: isAttended ? '059669' : '64748B' },
           },
-          fill: { fgColor: { rgb: isAttended ? 'ECFDF5' : baseFill } },
+          fill: { fgColor: { rgb: isAttended ? 'ECFDF5' : 'FFFFFF' } },
+          alignment: { horizontal: 'center', vertical: 'center' },
+          border: THIN_BORDER,
         };
       }
 
-      // Cột Điểm cộng (c = 7)
       if (c === 7) {
         cellStyle = {
           ...cellStyle,
@@ -197,7 +296,18 @@ export function exportStyledExcel(activity, registrations) {
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'DiemDanh');
-  XLSX.writeFile(wb, `danh-sach-sv-su-kien-${activity.id}.xlsx`);
+
+  const rawBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const blob = await injectNativeExcelCheckboxes(rawBuffer);
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `danh-sach-sv-su-kien-${activity.id}.xlsx`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 export function exportCsvFile(activity, registrations) {
@@ -205,7 +315,7 @@ export function exportCsvFile(activity, registrations) {
     const s = String(val ?? '');
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const dataRows = buildRowsArray(registrations);
+  const dataRows = buildRowsArray(registrations, { useBooleanCheckbox: false });
   const lines = [
     EXPECTED_COLUMNS.map(escapeCsv).join(','),
     ...dataRows.map((row) => row.map(escapeCsv).join(',')),
@@ -224,8 +334,8 @@ export function exportCsvFile(activity, registrations) {
 
 /**
  * Đọc tệp .xlsx / .xls / .csv.
- * Tự động bỏ qua phần tiêu đề trường ở đầu file Excel đẹp nếu có,
- * sau đó giữ nguyên toàn bộ các cột của dòng tiêu đề bảng để backend kiểm tra chặt cột thiếu/dư.
+ * Tự động bỏ qua phần tiêu đề trường ở đầu file Excel nếu có,
+ * giữ nguyên toàn bộ các cột của dòng tiêu đề bảng để backend kiểm tra chặt cột thiếu/dư.
  */
 export async function parseSpreadsheetFile(file) {
   const buffer = await file.arrayBuffer();
@@ -245,7 +355,6 @@ export async function parseSpreadsheetFile(file) {
     return { headers: [], rows: [] };
   }
 
-  // Nếu dòng 1 là banner tiêu đề trường (chỉ có 1 ô có chữ), tự động tìm dòng header bảng ngay dưới
   let headerRowIdx = 0;
   const firstRowNonEmptyCells = nonEmpty[0].filter((c) => String(c ?? '').trim() !== '');
   if (firstRowNonEmptyCells.length <= 1 && nonEmpty.length > 1) {

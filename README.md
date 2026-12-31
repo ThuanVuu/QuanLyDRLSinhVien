@@ -48,7 +48,7 @@ frontend/
 │   │   ├── SchoolLogo.jsx        # Component hiển thị logo HCE
 │   │   └── StatusBadge.jsx       # Badge trạng thái, xếp loại & vai trò
 │   ├── utils/
-│   │   └── excelExport.js        # Xuất file Excel định dạng đẹp (xlsx-js-style, checkbox ☑/☐), CSV & đọc tệp đối chiếu
+│   │   └── excelExport.js        # Xuất file Excel định dạng đẹp (xlsx-js-style + jszip native Checkbox tick trực tiếp), CSV & đọc tệp đối chiếu
 │   ├── context/
 │   │   └── AuthContext.jsx       # Trạng thái người dùng & Toast notifications
 │   ├── pages/
