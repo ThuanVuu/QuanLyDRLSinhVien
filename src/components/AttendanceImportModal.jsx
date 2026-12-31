@@ -3,7 +3,6 @@ import {
   X,
   Download,
   Upload,
-  CheckCircle2,
   AlertCircle,
   FileSpreadsheet,
   Link2,
@@ -25,7 +24,6 @@ export default function AttendanceImportModal({ activity, onClose, onImported })
   const [importing, setImporting] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [columnError, setColumnError] = useState(null);
-  const [importReport, setImportReport] = useState(null);
 
   const handleDownloadCurrent = async (type) => {
     setDownloading(true);
@@ -48,12 +46,13 @@ export default function AttendanceImportModal({ activity, onClose, onImported })
   const submitImportPayload = async (payload) => {
     setImporting(true);
     setColumnError(null);
-    setImportReport(null);
     try {
       const res = await api.post(`/activities/${activity.id}/import-attendance`, payload);
-      setImportReport(res.report);
       addToast(res.message, 'success');
-      if (onImported) await onImported();
+      if (onImported) {
+        await onImported(res.report);
+      }
+      onClose();
     } catch (err) {
       const d = err.data || {};
       setColumnError({
@@ -75,7 +74,6 @@ export default function AttendanceImportModal({ activity, onClose, onImported })
     if (!file) return;
 
     setColumnError(null);
-    setImportReport(null);
 
     try {
       const { headers, rows } = await parseSpreadsheetFile(file);
@@ -285,57 +283,6 @@ export default function AttendanceImportModal({ activity, onClose, onImported })
                 <strong>10 cột chuẩn bắt buộc:</strong>{' '}
                 {(columnError.expectedColumns || EXPECTED_COLUMNS).join(' | ')}
               </div>
-            </div>
-          )}
-
-          {/* Báo cáo đối chiếu thành công */}
-          {importReport && (
-            <div className="alert alert-success" style={{ flexDirection: 'column', gap: 10 }}>
-              <div className="flex-row">
-                <CheckCircle2 size={18} />
-                <strong>Kết quả đối chiếu từ {importReport.source}</strong>
-              </div>
-              <div className="flex-row">
-                <span className="badge badge-blue">Tổng dòng: {importReport.totalRows}</span>
-                <span className="badge badge-emerald">
-                  Mới cập nhật đã điểm danh: +{importReport.markedAttended}
-                </span>
-                <span className="badge badge-amber">
-                  Chuyển chưa điểm danh: {importReport.markedNotAttended}
-                </span>
-                <span className="badge badge-slate">Giữ nguyên: {importReport.unchanged}</span>
-              </div>
-
-              {importReport.notFoundRows?.length > 0 && (
-                <div style={{ width: '100%', marginTop: 4 }}>
-                  <div className="text-xs fw-700 mb-1" style={{ color: '#b45309' }}>
-                    Không tìm thấy trên hệ thống ({importReport.notFoundCount} dòng):
-                  </div>
-                  <div className="text-xs">
-                    {importReport.notFoundRows.map((r) => (
-                      <div key={`nf-${r.row}`}>
-                        • Dòng {r.row}: <strong>{r.student_code}</strong> ({r.full_name}) —{' '}
-                        {r.reason}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {importReport.invalidStatusRows?.length > 0 && (
-                <div style={{ width: '100%', marginTop: 4 }}>
-                  <div className="text-xs fw-700 mb-1" style={{ color: '#b91c1c' }}>
-                    Trạng thái điểm danh không hợp lệ ({importReport.invalidStatusCount} dòng):
-                  </div>
-                  <div className="text-xs">
-                    {importReport.invalidStatusRows.map((r) => (
-                      <div key={`inv-${r.row}`}>
-                        • Dòng {r.row}: <strong>{r.student_code}</strong> — {r.reason}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           )}
         </div>

@@ -40,7 +40,7 @@ frontend/
 │   ├── api/
 │   │   └── client.js             # Fetch wrapper (credentials: include + CSRF header)
 │   ├── components/
-│   │   ├── AttendanceImportModal.jsx # Modal đối chiếu điểm danh CSV/Excel/Google Sheets mở trực tiếp từ thẻ sự kiện
+│   │   ├── AttendanceImportModal.jsx # Modal đối chiếu điểm danh CSV/Excel/Google Sheets (tự đóng & hiện banner thống kê khi thành công, giữ mở báo lỗi chi tiết khi sai cột)
 │   │   ├── Layout.jsx            # Sidebar Desktop + Mobile Bottom Nav
 │   │   ├── ProtectedRoute.jsx    # Bảo vệ route theo đăng nhập & vai trò
 │   │   ├── QrScannerModal.jsx    # Quét mã QR bằng camera (html5-qrcode) + nhập tay

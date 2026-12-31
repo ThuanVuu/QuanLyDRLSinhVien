@@ -43,6 +43,8 @@ export default function ActivitiesPage() {
 
   // Modal đối chiếu điểm danh trực tiếp trên thẻ sự kiện (chỉ creator và admin)
   const [importActivity, setImportActivity] = useState(null);
+  // Thông báo kết quả đối chiếu thành công hiển thị trên đầu lưới các thẻ hoạt động
+  const [importBanner, setImportBanner] = useState(null);
 
   const [form, setForm] = useState({
     semesterId: '',
@@ -218,6 +220,138 @@ export default function ActivitiesPage() {
           )}
         </div>
       </div>
+
+      {importBanner && (
+        <div
+          className="card mb-4"
+          style={{
+            background: 'linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%)',
+            border: '1px solid #86efac',
+            boxShadow: '0 8px 24px rgba(5, 150, 105, 0.08)',
+          }}
+        >
+          <div className="flex-between mb-3" style={{ alignItems: 'flex-start' }}>
+            <div className="flex-row" style={{ alignItems: 'flex-start', gap: 12 }}>
+              <div className="kpi-icon emerald" style={{ width: 40, height: 40 }}>
+                <CheckCircle2 size={22} />
+              </div>
+              <div>
+                <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#065f46' }}>
+                  Đối chiếu điểm danh hoàn tất!
+                </div>
+                <div className="text-sm" style={{ color: '#047857', marginTop: 2 }}>
+                  Chiến dịch: <strong>{importBanner.activityTitle}</strong>
+                  {importBanner.source ? ` · Nguồn: ${importBanner.source}` : ''}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setImportBanner(null)}
+              aria-label="Đóng thông báo"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+              gap: 12,
+            }}
+          >
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #d1fae5',
+                borderRadius: 12,
+                padding: '12px 14px',
+              }}
+            >
+              <div className="text-xs text-muted">Số sinh viên đã cập nhật</div>
+              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#2563eb' }}>
+                {importBanner.updatedCount ?? 0}
+              </div>
+              <div className="text-xs text-muted">
+                +{importBanner.markedAttended ?? 0} điểm danh ·{' '}
+                {importBanner.markedNotAttended ?? 0} bỏ tick
+              </div>
+            </div>
+
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #a7f3d0',
+                borderRadius: 12,
+                padding: '12px 14px',
+              }}
+            >
+              <div className="text-xs text-muted">Tổng SV đã điểm danh</div>
+              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#059669' }}>
+                {importBanner.totalAttended ?? 0}
+              </div>
+              <div className="text-xs text-muted">
+                Trên tổng {importBanner.totalRegistered ?? 0} SV đăng ký
+              </div>
+            </div>
+
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #fde68a',
+                borderRadius: 12,
+                padding: '12px 14px',
+              }}
+            >
+              <div className="text-xs text-muted">Sinh viên chưa điểm danh</div>
+              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#d97706' }}>
+                {importBanner.totalNotAttended ?? 0}
+              </div>
+              <div className="text-xs text-muted">
+                Giữ nguyên: {importBanner.unchanged ?? 0} dòng
+              </div>
+            </div>
+          </div>
+
+          {(importBanner.notFoundRows?.length > 0 ||
+            importBanner.invalidStatusRows?.length > 0) && (
+            <div
+              style={{
+                marginTop: 14,
+                padding: '10px 14px',
+                borderRadius: 10,
+                background: '#fffbeb',
+                border: '1px solid #fde68a',
+                fontSize: '0.8rem',
+                color: '#92400e',
+              }}
+            >
+              {importBanner.notFoundRows?.length > 0 && (
+                <div className="mb-1">
+                  <strong>
+                    Không tìm thấy trên hệ thống ({importBanner.notFoundCount} dòng):
+                  </strong>{' '}
+                  {importBanner.notFoundRows
+                    .map((r) => `Dòng ${r.row} (${r.student_code})`)
+                    .join(', ')}
+                </div>
+              )}
+              {importBanner.invalidStatusRows?.length > 0 && (
+                <div>
+                  <strong>
+                    Trạng thái không hợp lệ ({importBanner.invalidStatusCount} dòng):
+                  </strong>{' '}
+                  {importBanner.invalidStatusRows
+                    .map((r) => `Dòng ${r.row} (${r.student_code}: "${r.raw_status}")`)
+                    .join(', ')}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {activities.length === 0 ? (
         <div className="card empty-state">Chưa có sự kiện / hoạt động phong trào nào.</div>
@@ -631,7 +765,15 @@ export default function ActivitiesPage() {
         <AttendanceImportModal
           activity={importActivity}
           onClose={() => setImportActivity(null)}
-          onImported={() => loadData()}
+          onImported={async (report) => {
+            if (report) {
+              setImportBanner({
+                ...report,
+                activityTitle: report.activityTitle || importActivity.title,
+              });
+            }
+            await loadData();
+          }}
         />
       )}
 
