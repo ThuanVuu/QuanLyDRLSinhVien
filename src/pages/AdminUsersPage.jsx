@@ -42,7 +42,12 @@ export default function AdminUsersPage() {
   const handleCreate = async (e) => {
     e.preventDefault();
     try {
-      const res = await api.post('/admin/users', form);
+      const rawEmail = form.email.trim().toLowerCase();
+      const preparedEmail =
+        form.role === 'user' && rawEmail && !rawEmail.includes('@')
+          ? `${rawEmail}@kthcm.edu.vn`
+          : rawEmail;
+      const res = await api.post('/admin/users', { ...form, email: preparedEmail });
       addToast(res.message, 'success');
       setShowCreate(false);
       setForm({
@@ -238,14 +243,57 @@ export default function AdminUsersPage() {
 
                 <div className="grid-2" style={{ gap: 12 }}>
                   <div className="form-group">
-                    <label className="form-label">Email *</label>
-                    <input
-                      type="email"
-                      className="input"
-                      required
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    />
+                    <label className="form-label">
+                      Email * {form.role === 'user' ? '(tự thêm @kthcm.edu.vn)' : ''}
+                    </label>
+                    {form.role === 'user' ? (
+                      <div style={{ display: 'flex', alignItems: 'stretch' }}>
+                        <input
+                          type="text"
+                          className="input"
+                          required
+                          placeholder="sv004"
+                          value={form.email}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              email: e.target.value.replace(/@kthcm\.edu\.vn$/i, ''),
+                            })
+                          }
+                          style={{
+                            borderTopRightRadius: 0,
+                            borderBottomRightRadius: 0,
+                            borderRight: 'none',
+                          }}
+                        />
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            padding: '0 10px',
+                            background: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-light)',
+                            borderTopRightRadius: 10,
+                            borderBottomRightRadius: 10,
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            color: 'var(--text-secondary)',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          @kthcm.edu.vn
+                        </span>
+                      </div>
+                    ) : (
+                      <input
+                        type="email"
+                        className="input"
+                        required
+                        placeholder="ten@kthcm.edu.vn"
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      />
+                    )}
                   </div>
                   <div className="form-group">
                     <label className="form-label">Vai trò phân quyền *</label>

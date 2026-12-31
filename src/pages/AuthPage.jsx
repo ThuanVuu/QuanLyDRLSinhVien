@@ -62,7 +62,9 @@ export default function AuthPage() {
     setError('');
     setSubmitting(true);
     try {
-      await register(regForm);
+      const rawPrefix = regForm.email.trim().toLowerCase().replace(/@kthcm\.edu\.vn$/i, '');
+      const fullEmail = rawPrefix.includes('@') ? rawPrefix : `${rawPrefix}@kthcm.edu.vn`;
+      await register({ ...regForm, email: fullEmail });
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message);
@@ -254,16 +256,43 @@ export default function AuthPage() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Email *</label>
-                <input
-                  type="email"
-                  autoComplete="email"
-                  className="input"
-                  placeholder="sinhvien@kthcm.edu.vn"
-                  value={regForm.email}
-                  onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                  required
-                />
+                <label className="form-label">Email sinh viên *</label>
+                <div style={{ display: 'flex', alignItems: 'stretch' }}>
+                  <input
+                    type="text"
+                    autoComplete="username"
+                    className="input"
+                    placeholder="mssv hoặc tên tài khoản"
+                    value={regForm.email}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/@kthcm\.edu\.vn$/i, '');
+                      setRegForm({ ...regForm, email: val });
+                    }}
+                    required
+                    style={{
+                      borderTopRightRadius: 0,
+                      borderBottomRightRadius: 0,
+                      borderRight: 'none',
+                    }}
+                  />
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      padding: '0 12px',
+                      background: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-light)',
+                      borderTopRightRadius: 10,
+                      borderBottomRightRadius: 10,
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                      color: 'var(--text-secondary)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    @kthcm.edu.vn
+                  </span>
+                </div>
               </div>
 
               <div className="grid-2" style={{ gap: 12 }}>
