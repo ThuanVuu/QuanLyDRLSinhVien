@@ -58,6 +58,9 @@ frontend/
 │   ├── App.jsx
 │   └── main.jsx
 ├── index.html
+├── .env.example                  # Mẫu biến môi trường VITE_API_URL
+├── .env.production               # Cấu hình sẵn URL Backend Render cho bản production
+├── vercel.json                   # Rewrite SPA cho React Router khi deploy Vercel
 ├── vite.config.js                # Proxy /api -> http://localhost:4001 & host: true
 └── package.json
 ```
@@ -78,11 +81,15 @@ npm run dev
 - Truy cập trên máy tính: **`http://localhost:5173`**
 - Truy cập trên điện thoại (chung Wi-Fi): mở địa chỉ **Network** (`http://<IP-máy-tính>:5173`) mà Vite hiển thị trên Terminal.
 
-### 3. Build bản Production
+### 3. Build bản Production & Liên kết Backend Render
+Bản production đã được cấu hình sẵn trong `.env.production` và `src/api/client.js` để tự động kết nối tới Backend Render: **`https://quanlydrlsinhvienbe.onrender.com`**.
+
 ```bash
 npm run build
 npm run preview
 ```
+- Khi deploy lên **Vercel** / **Netlify** / **GitHub Pages**, ứng dụng tự động gọi API tới `https://quanlydrlsinhvienbe.onrender.com/api` (có thể ghi đè bằng biến môi trường `VITE_API_URL`).
+- Đảm bảo đã thêm tên miền Frontend vào biến `FRONTEND_URLS` trên Render Backend và đặt `NODE_ENV=production` để cookie đăng nhập hoạt động giữa 2 tên miền.
 
 ---
 

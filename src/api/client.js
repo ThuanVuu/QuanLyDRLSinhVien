@@ -1,4 +1,11 @@
-const API_BASE = '/api';
+const DEFAULT_PROD_API = 'https://quanlydrlsinhvienbe.onrender.com';
+
+const rawApiOrigin =
+  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? DEFAULT_PROD_API : '');
+
+const API_BASE = rawApiOrigin
+  ? `${rawApiOrigin.replace(/\/$/, '')}/api`
+  : '/api';
 
 export async function apiRequest(path, options = {}) {
   const { method = 'GET', body, headers = {} } = options;
