@@ -16,15 +16,15 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
   - Dashboard tổng quan điểm rèn luyện, danh sách **Hoạt động đã tham gia** (có placeholder khi chưa tham gia hoạt động nào) và lịch sử phiếu điểm.
   - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, **tự động lưu nháp khi có thay đổi**, tự quay về trang Tổng quan cùng thông báo xác nhận sau khi gửi xét duyệt).
   - Trang **Sự kiện & Hoạt động**: Xem thời gian bắt đầu – kết thúc sự kiện, đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
-- **Không gian Creator (`creator`)**:
+- **Không gian Ban tổ chức (`creator`)**:
   - Xem tổng quan, hồ sơ cá nhân & đổi mật khẩu; không có mục **Tự đánh giá ĐRL**, không đăng ký/quét QR tham gia phong trào như sinh viên và không có quyền quản trị `/admin/*`.
-  - Có quyền **Tạo sự kiện mới**, **Lấy / tải / tạo lại mã QR điểm danh**, **tải danh sách sinh viên đăng ký (.XLSX / .CSV)** về chỉnh sửa bằng tay và **tải tệp CSV / Excel / link Google Sheets lên đối chiếu cập nhật trạng thái điểm danh** (báo lỗi chi tiết từng cột bị thiếu hoặc dư nếu sai cấu trúc).
+  - Có quyền **Tạo sự kiện mới**, **Lấy / tải / tạo lại mã QR điểm danh**, **đối chiếu điểm danh (Excel / CSV / Google Sheets)** và xem / tải **danh sách sinh viên đăng ký (.XLSX / .CSV)**.
 - **Không gian Quản trị viên (`admin`)**:
   - Dashboard thống kê toàn trường, phân bố xếp loại và nhật ký hoạt động gần đây.
-  - **Tạo sự kiện, Cấp mã QR & Đối chiếu điểm danh**: Xem ảnh QR lớn, tải ảnh PNG, sao chép link điểm danh, tạo lại mã QR mới, tải danh sách sinh viên (.XLSX / .CSV) và **tải tệp CSV / Excel / link Google Sheets lên đối chiếu điểm danh** (tự động cộng điểm DRL và kiểm tra chặt cột thiếu/dư).
-  - **Xét duyệt phiếu điểm & Học kỳ**: Lọc theo học kỳ/trạng thái, xem minh chứng, điều chỉnh điểm duyệt, phê duyệt hoặc gửi yêu cầu chỉnh sửa; mở/đóng đợt đánh giá.
-  - **Quản lý tài khoản & Phân quyền**: Tạo tài khoản, **chỉnh sửa thông tin tài khoản** (chỉ `admin`), đổi vai trò (`Sinh viên` / `Creator` / `Quản trị viên`), khóa hoặc mở khóa tài khoản.
-  - **Nhật ký bảo mật**: Theo dõi lịch sử đăng nhập, thay đổi quyền, duyệt điểm và điểm danh QR.
+  - **Tạo sự kiện, Cấp mã QR & Đối chiếu điểm danh**: Xem ảnh QR lớn, tải ảnh PNG, sao chép link điểm danh, tạo lại mã QR mới, **tải tệp CSV / Excel / link Google Sheets lên đối chiếu điểm danh** và tải danh sách sinh viên (.XLSX / .CSV).
+  - **Xét duyệt phiếu điểm & Học kỳ**: Chỉ hiển thị phiếu đã gửi xét duyệt (ẩn bản nháp); khóa không cho sinh viên nộp lại sau khi đã phê duyệt; mở/đóng đợt đánh giá.
+  - **Quản lý tài khoản & Phân quyền**: Tạo tài khoản, **chỉnh sửa thông tin tài khoản** (chỉ `admin`), đổi vai trò (`Sinh viên` / `Ban tổ chức` / `Quản trị viên`), khóa hoặc mở khóa tài khoản.
+  - **Nhật ký bảo mật**: Tách 2 mục riêng — **Nhật ký Admin & Ban tổ chức** và **Rà soát tài khoản Sinh viên** (có thanh tìm kiếm theo tên tài khoản / email / MSSV).
 
 ---
 

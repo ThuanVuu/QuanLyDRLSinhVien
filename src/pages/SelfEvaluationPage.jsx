@@ -303,11 +303,12 @@ export default function SelfEvaluationPage() {
           <div className="alert alert-success mt-3" style={{ marginBottom: 0 }}>
             <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: 1 }} />
             <div>
-              <strong>Phiếu đã được phê duyệt!</strong> Điểm chính thức:{' '}
+              <strong>Phiếu đã được phê duyệt chính thức!</strong> Điểm rèn luyện:{' '}
               <strong>
                 {currentEval.final_total}/100 ({currentEval.classification})
               </strong>
-              .{currentEval.admin_note && ` — Ghi chú: ${currentEval.admin_note}`}
+              . Bạn không thể chỉnh sửa hoặc gửi thêm đơn xét duyệt nào trong học kỳ này.
+              {currentEval.admin_note && ` — Ghi chú: ${currentEval.admin_note}`}
             </div>
           </div>
         )}

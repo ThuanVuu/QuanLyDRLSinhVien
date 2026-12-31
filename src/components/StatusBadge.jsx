@@ -27,7 +27,7 @@ export function RoleBadge({ role }) {
     return <span className="badge badge-violet">Quản trị viên</span>;
   }
   if (role === 'creator') {
-    return <span className="badge badge-emerald">Creator</span>;
+    return <span className="badge badge-emerald">Ban tổ chức</span>;
   }
   return <span className="badge badge-blue">Sinh viên</span>;
 }

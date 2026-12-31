@@ -216,7 +216,7 @@ export default function AuthPage() {
                     className="btn btn-secondary btn-sm"
                     onClick={() => fillDemo('creator@kthcm.edu.vn', 'Creator@123456')}
                   >
-                    Creator
+                    Ban tổ chức
                   </button>
                   <button
                     type="button"

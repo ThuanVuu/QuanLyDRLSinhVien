@@ -142,7 +142,7 @@ export default function AdminUsersPage() {
             >
               <option value="">Tất cả vai trò</option>
               <option value="user">Sinh viên</option>
-              <option value="creator">Creator (Sự kiện)</option>
+              <option value="creator">Ban tổ chức</option>
               <option value="admin">Quản trị viên</option>
             </select>
 
@@ -231,7 +231,7 @@ export default function AdminUsersPage() {
                             aria-label="Đổi vai trò"
                           >
                             <option value="user">Sinh viên</option>
-                            <option value="creator">Creator</option>
+                            <option value="creator">Ban tổ chức</option>
                             <option value="admin">Quản trị viên</option>
                           </select>
                           <button
@@ -347,7 +347,7 @@ export default function AdminUsersPage() {
                       onChange={(e) => setForm({ ...form, role: e.target.value })}
                     >
                       <option value="user">Sinh viên (user)</option>
-                      <option value="creator">Creator — Sinh viên + Tạo sự kiện & QR (creator)</option>
+                      <option value="creator">Ban tổ chức — Tạo sự kiện & QR</option>
                       <option value="admin">Quản trị viên (admin)</option>
                     </select>
                   </div>

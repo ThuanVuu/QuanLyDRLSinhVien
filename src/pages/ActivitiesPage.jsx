@@ -414,6 +414,14 @@ export default function ActivitiesPage() {
                       <span>Lấy mã QR điểm danh</span>
                     </button>
                     <button
+                      className="btn btn-primary"
+                      style={{ width: '100%' }}
+                      onClick={() => setImportActivity(act)}
+                    >
+                      <Upload size={16} />
+                      <span>Đối chiếu điểm danh (Excel / CSV / Sheet)</span>
+                    </button>
+                    <button
                       className="btn btn-secondary"
                       style={{ width: '100%' }}
                       disabled={regLoading}
@@ -421,14 +429,6 @@ export default function ActivitiesPage() {
                     >
                       <FileSpreadsheet size={16} />
                       <span>Danh sách SV đăng ký ({act.registered_count})</span>
-                    </button>
-                    <button
-                      className="btn btn-primary"
-                      style={{ width: '100%' }}
-                      onClick={() => setImportActivity(act)}
-                    >
-                      <Upload size={16} />
-                      <span>Đối chiếu điểm danh (Excel / CSV / Sheet)</span>
                     </button>
                   </div>
                 )}

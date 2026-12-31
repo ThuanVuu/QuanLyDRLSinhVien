@@ -193,7 +193,6 @@ export default function AdminReviewsPage() {
               <option value="submitted">Chờ duyệt</option>
               <option value="approved">Đã phê duyệt</option>
               <option value="rejected">Cần chỉnh sửa</option>
-              <option value="draft">Bản nháp</option>
             </select>
 
             <form
