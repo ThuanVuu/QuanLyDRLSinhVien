@@ -11,7 +11,7 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
   - Mobile Web: Thanh điều hướng dưới cùng (**Mobile Bottom Nav**) hỗ trợ `safe-area-inset` trên iOS, modal trượt kiểu **Bottom Sheet**, nút bấm/ô nhập tối ưu cảm ứng (`>= 44px`, font `16px` chống auto-zoom trên iOS Safari) và hỗ trợ thêm ra màn hình chính (**PWA Manifest**).
 - **Đăng nhập & Đăng ký bảo mật**:
   - Màn hình xác thực căn giữa gọn gàng, thanh đo độ mạnh mật khẩu trực quan, ẩn/hiện mật khẩu và nút điền nhanh tài khoản dùng thử (`Admin`, `Creator`, `Sinh viên`).
-  - Giao tiếp API qua cookie `HttpOnly` (`credentials: 'include'`) kết hợp fallback `Authorization: Bearer` (lưu tạm trong `sessionStorage` theo phiên tab) để tương thích mượt với Safari iOS/macOS khi chặn third-party cookie, kèm header chống CSRF (`X-Requested-With: XMLHttpRequest`).
+  - Giao tiếp API qua cookie `HttpOnly` (`credentials: 'include'`, `cache: 'no-store'`) kết hợp fallback `Authorization: Bearer` (lưu tạm trong `sessionStorage` theo phiên tab) để tương thích mượt với Safari iOS/macOS khi chặn third-party cookie và luôn tải dữ liệu mới nhất, kèm header chống CSRF (`X-Requested-With: XMLHttpRequest`).
 - **Không gian Sinh viên (`user`)**:
   - Dashboard tổng quan điểm rèn luyện, biểu đồ thanh tiến độ 5 nhóm tiêu chí và lịch sử phiếu điểm.
   - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, lưu nháp hoặc gửi xét duyệt).

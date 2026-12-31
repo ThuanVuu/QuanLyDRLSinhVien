@@ -173,6 +173,10 @@ export default function ActivitiesPage() {
         </div>
 
         <div className="flex-row">
+          <button className="btn btn-secondary" onClick={loadData} disabled={loading}>
+            <RefreshCw size={15} />
+            <span>Làm mới</span>
+          </button>
           {canParticipate && (
             <button className="btn btn-primary" onClick={() => setShowScanner(true)}>
               <ScanLine size={16} />

@@ -39,6 +39,7 @@ export async function apiRequest(path, options = {}) {
   const config = {
     method,
     credentials: 'include',
+    cache: 'no-store',
     headers: {
       'X-Requested-With': 'XMLHttpRequest',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
