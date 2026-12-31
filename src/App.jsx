@@ -52,7 +52,7 @@ export default function App() {
             <Route
               path="self-evaluation"
               element={
-                <ProtectedRoute roles={['user', 'creator']}>
+                <ProtectedRoute roles={['user']}>
                   <SelfEvaluationPage />
                 </ProtectedRoute>
               }

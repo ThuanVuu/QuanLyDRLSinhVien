@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, AlertCircle, Award, ArrowRight, QrCode } from 'lucide-react';
 import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function CheckInPage() {
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') || '';
   const [state, setState] = useState({ status: 'loading', message: '', data: null });
@@ -102,10 +104,12 @@ export default function CheckInPage() {
               <Link to="/activities" className="btn btn-secondary">
                 Xem sự kiện
               </Link>
-              <Link to="/self-evaluation" className="btn btn-primary">
-                <span>Xem phiếu điểm DRL</span>
-                <ArrowRight size={16} />
-              </Link>
+              {user?.role === 'user' && (
+                <Link to="/self-evaluation" className="btn btn-primary">
+                  <span>Xem phiếu điểm DRL</span>
+                  <ArrowRight size={16} />
+                </Link>
+              )}
             </div>
           </>
         )}

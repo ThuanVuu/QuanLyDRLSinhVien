@@ -78,10 +78,17 @@ function StudentDashboard() {
             <strong>{user?.className || 'Chưa cập nhật'}</strong>
           </p>
         </div>
-        <Link to="/self-evaluation" className="btn btn-primary">
-          <span>Tự đánh giá học kỳ mới</span>
-          <ArrowRight size={16} />
-        </Link>
+        {user?.role === 'user' ? (
+          <Link to="/self-evaluation" className="btn btn-primary">
+            <span>Tự đánh giá học kỳ mới</span>
+            <ArrowRight size={16} />
+          </Link>
+        ) : (
+          <Link to="/activities" className="btn btn-primary">
+            <span>Quản lý sự kiện & Mã QR</span>
+            <ArrowRight size={16} />
+          </Link>
+        )}
       </div>
 
       <div className="kpi-grid">
@@ -181,10 +188,12 @@ function StudentDashboard() {
 
           {evaluations.length === 0 ? (
             <div className="empty-state">
-              <p>Bạn chưa có phiếu đánh giá nào.</p>
-              <Link to="/self-evaluation" className="btn btn-primary btn-sm mt-2">
-                Bắt đầu tự đánh giá
-              </Link>
+              <p>Chưa có phiếu đánh giá nào.</p>
+              {user?.role === 'user' && (
+                <Link to="/self-evaluation" className="btn btn-primary btn-sm mt-2">
+                  Bắt đầu tự đánh giá
+                </Link>
+              )}
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

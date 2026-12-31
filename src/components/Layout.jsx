@@ -43,6 +43,7 @@ export default function Layout() {
   const closeMobile = () => setSidebarOpen(false);
 
   const isAdmin = user?.role === 'admin';
+  const isUser = user?.role === 'user';
 
   const mobileTabs = isAdmin
     ? [
@@ -52,12 +53,18 @@ export default function Layout() {
         { to: '/admin/users', label: 'Tài khoản', icon: Users },
         { to: '/profile', label: 'Hồ sơ', icon: UserCircle },
       ]
-    : [
-        { to: '/', label: 'Tổng quan', icon: LayoutDashboard, end: true },
-        { to: '/self-evaluation', label: 'Tự đánh giá', icon: ClipboardCheck },
-        { to: '/activities', label: 'Sự kiện', icon: CalendarHeart },
-        { to: '/profile', label: 'Hồ sơ', icon: UserCircle },
-      ];
+    : isUser
+      ? [
+          { to: '/', label: 'Tổng quan', icon: LayoutDashboard, end: true },
+          { to: '/self-evaluation', label: 'Tự đánh giá', icon: ClipboardCheck },
+          { to: '/activities', label: 'Sự kiện', icon: CalendarHeart },
+          { to: '/profile', label: 'Hồ sơ', icon: UserCircle },
+        ]
+      : [
+          { to: '/', label: 'Tổng quan', icon: LayoutDashboard, end: true },
+          { to: '/activities', label: 'Sự kiện QR', icon: CalendarHeart },
+          { to: '/profile', label: 'Hồ sơ', icon: UserCircle },
+        ];
 
   return (
     <div className="app-shell">
@@ -99,7 +106,7 @@ export default function Layout() {
             <span>Tổng quan</span>
           </NavLink>
 
-          {!isAdmin && (
+          {isUser && (
             <NavLink to="/self-evaluation" className="nav-link" onClick={closeMobile}>
               <ClipboardCheck size={18} />
               <span>Tự đánh giá DRL</span>
