@@ -775,7 +775,7 @@ function AdminDashboard() {
   }
 
   const { stats, semester, recentLogs } = data;
-  const distOrder = ['Xuất sắc', 'Tốt', 'Khá', 'Trung bình', 'Yếu', 'Kém'];
+  const distOrder = ['Kém', 'Yếu', 'Trung bình', 'Khá', 'Tốt', 'Xuất sắc'];
   const distMap = new Map((stats.distribution || []).map((d) => [d.classification, d.count]));
   const todayIso = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
@@ -989,11 +989,11 @@ function ClassificationLineChart({ labels, counts, totalApproved }) {
           >
             <defs>
               <linearGradient id="drlStrokeGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#059669" />
-                <stop offset="28%" stopColor="#2563eb" />
-                <stop offset="56%" stopColor="#7c3aed" />
-                <stop offset="82%" stopColor="#d97706" />
-                <stop offset="100%" stopColor="#dc2626" />
+                <stop offset="0%" stopColor="#dc2626" />
+                <stop offset="25%" stopColor="#d97706" />
+                <stop offset="52%" stopColor="#7c3aed" />
+                <stop offset="76%" stopColor="#2563eb" />
+                <stop offset="100%" stopColor="#059669" />
               </linearGradient>
               <linearGradient id="drlAreaGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.22" />
