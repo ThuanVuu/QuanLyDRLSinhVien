@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { formatEventDate } from '../utils/dateFormat.js';
 
 const TOOL_LABELS = {
   audit_security_review: 'Đã rà soát nhật ký bảo mật',
@@ -376,7 +377,7 @@ export default function AiChatbotWidget() {
                         <div className="ai-activity-created-meta">
                           <span>Nhóm {act.activity.criterion_group}</span>
                           <span>+{act.activity.points} điểm</span>
-                          <span>{act.activity.event_date}</span>
+                          <span>{formatEventDate(act.activity.event_date)}</span>
                           {act.activity.start_time && act.activity.end_time && (
                             <span>
                               {act.activity.start_time} – {act.activity.end_time}

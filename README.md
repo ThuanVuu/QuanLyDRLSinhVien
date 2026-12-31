@@ -53,6 +53,7 @@ frontend/
 │   │   ├── SchoolLogo.jsx        # Component hiển thị logo HCE
 │   │   └── StatusBadge.jsx       # Badge trạng thái, xếp loại & vai trò
 │   ├── utils/
+│   │   ├── dateFormat.js         # Chuẩn hóa định dạng ngày tổ chức sự kiện sang dd/mm/yy
 │   │   └── excelExport.js        # Xuất file Excel định dạng đẹp (xlsx-js-style + jszip native Checkbox tick trực tiếp), CSV & đọc tệp đối chiếu
 │   ├── context/
 │   │   └── AuthContext.jsx       # Trạng thái người dùng & Toast notifications

@@ -17,6 +17,7 @@ import {
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ClassificationBadge, EvaluationStatusBadge } from '../components/StatusBadge.jsx';
+import { formatEventDate } from '../utils/dateFormat.js';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -244,7 +245,7 @@ function StudentDashboard() {
                   <div className="fw-700 text-sm mt-1">{act.title}</div>
                   <div className="flex-row text-xs text-muted mt-1" style={{ gap: 14 }}>
                     <span className="flex-row" style={{ gap: 4 }}>
-                      <Calendar size={13} /> {act.event_date}
+                      <Calendar size={13} /> {formatEventDate(act.event_date)}
                       {(act.start_time || act.end_time) &&
                         ` (${act.start_time || '—'} – ${act.end_time || '—'})`}
                     </span>

@@ -22,6 +22,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import QrScannerModal from '../components/QrScannerModal.jsx';
 import RegistrationsModal from '../components/RegistrationsModal.jsx';
 import AttendanceImportModal from '../components/AttendanceImportModal.jsx';
+import { formatEventDate } from '../utils/dateFormat.js';
 
 export default function ActivitiesPage() {
   const { user, addToast } = useAuth();
@@ -369,7 +370,7 @@ export default function ActivitiesPage() {
                   <div className="flex-row text-xs text-muted">
                     <Calendar size={14} />{' '}
                     <span>
-                      Ngày tổ chức: <strong>{act.event_date}</strong>
+                      Ngày tổ chức: <strong>{formatEventDate(act.event_date)}</strong>
                     </span>
                   </div>
                   {(act.start_time || act.end_time) && (
@@ -580,7 +581,14 @@ export default function ActivitiesPage() {
 
                 <div className="grid-3" style={{ gap: 12 }}>
                   <div className="form-group">
-                    <label className="form-label">Ngày diễn ra *</label>
+                    <label className="form-label">
+                      Ngày tổ chức *{' '}
+                      {form.eventDate && (
+                        <span className="text-xs text-muted">
+                          ({formatEventDate(form.eventDate)})
+                        </span>
+                      )}
+                    </label>
                     <input
                       type="date"
                       className="input"
@@ -663,7 +671,7 @@ export default function ActivitiesPage() {
                 {(qrModal.activity.start_time || qrModal.activity.end_time) && (
                   <span className="badge badge-slate">
                     <Clock size={12} /> {qrModal.activity.start_time || '—'} –{' '}
-                    {qrModal.activity.end_time || '—'} ({qrModal.activity.event_date})
+                    {qrModal.activity.end_time || '—'} ({formatEventDate(qrModal.activity.event_date)})
                   </span>
                 )}
               </div>
