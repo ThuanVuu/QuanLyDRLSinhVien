@@ -1,0 +1,81 @@
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { api } from '../api/client.js';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [toasts, setToasts] = useState([]);
+
+  const addToast = useCallback((message, type = 'info') => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3600);
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const res = await api.get('/auth/me');
+      setUser(res.user);
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
+
+  const login = async (credentials) => {
+    const res = await api.post('/auth/login', credentials);
+    setUser(res.user);
+    addToast(`Chào mừng ${res.user.fullName}!`, 'success');
+    return res.user;
+  };
+
+  const register = async (payload) => {
+    const res = await api.post('/auth/register', payload);
+    setUser(res.user);
+    addToast('Đăng ký tài khoản thành công!', 'success');
+    return res.user;
+  };
+
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Bỏ qua lỗi mạng khi đăng xuất
+    } finally {
+      setUser(null);
+      addToast('Bạn đã đăng xuất an toàn.', 'info');
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout, refreshUser, addToast }}
+    >
+      {children}
+      <div className="toast-container" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.id} className={`toast ${t.type}`}>
+            <span>{t.message}</span>
+          </div>
+        ))}
+      </div>
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth phải được dùng bên trong AuthProvider');
+  }
+  return ctx;
+}

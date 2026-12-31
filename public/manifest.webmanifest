@@ -1,0 +1,10 @@
+{
+  "name": "UniScore DRL — Quản Lý Điểm Rèn Luyện",
+  "short_name": "UniScore",
+  "description": "Hệ thống quản lý điểm rèn luyện sinh viên bảo mật, tương thích Desktop và Mobile Web",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#ffffff",
+  "lang": "vi"
+}
