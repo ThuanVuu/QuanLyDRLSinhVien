@@ -274,10 +274,6 @@ export default function ActivitiesPage() {
               <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#2563eb' }}>
                 {importBanner.updatedCount ?? 0}
               </div>
-              <div className="text-xs text-muted">
-                +{importBanner.markedAttended ?? 0} điểm danh ·{' '}
-                {importBanner.markedNotAttended ?? 0} bỏ tick
-              </div>
             </div>
 
             <div
@@ -292,9 +288,6 @@ export default function ActivitiesPage() {
               <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#059669' }}>
                 {importBanner.totalAttended ?? 0}
               </div>
-              <div className="text-xs text-muted">
-                Trên tổng {importBanner.totalRegistered ?? 0} SV đăng ký
-              </div>
             </div>
 
             <div
@@ -308,9 +301,6 @@ export default function ActivitiesPage() {
               <div className="text-xs text-muted">Sinh viên chưa điểm danh</div>
               <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#d97706' }}>
                 {importBanner.totalNotAttended ?? 0}
-              </div>
-              <div className="text-xs text-muted">
-                Giữ nguyên: {importBanner.unchanged ?? 0} dòng
               </div>
             </div>
           </div>
