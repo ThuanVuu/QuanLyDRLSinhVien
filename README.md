@@ -12,12 +12,11 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
 - **Đăng nhập & Đăng ký bảo mật**:
   - Màn hình xác thực căn giữa gọn gàng, thanh đo độ mạnh mật khẩu trực quan, ẩn/hiện mật khẩu và nút điền nhanh tài khoản dùng thử (`Admin`, `Creator`, `Sinh viên`).
   - Giao tiếp API qua cookie `HttpOnly` (`credentials: 'include'`) kèm header chống CSRF (`X-Requested-With: XMLHttpRequest`).
-- **Không gian Sinh viên & Creator (`user` & `creator`)**:
+- **Không gian Sinh viên (`user`)**:
   - Dashboard tổng quan điểm rèn luyện, biểu đồ thanh tiến độ 5 nhóm tiêu chí và lịch sử phiếu điểm.
   - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, lưu nháp hoặc gửi xét duyệt).
   - Trang **Sự kiện & Hoạt động**: Đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
-  - Riêng **`creator`** có thêm quyền **Tạo sự kiện mới** và **Lấy / tải / tạo lại mã QR điểm danh** kèm danh sách sinh viên đã quét QR.
-- **Không gian Quản trị viên (`admin`)**:
+- **Không gian Quản trị & Ban tổ chức (`admin` & `creator`)**:
   - Dashboard thống kê toàn trường, phân bố xếp loại và nhật ký hoạt động gần đây.
   - **Tạo sự kiện & Cấp mã QR**: Xem ảnh QR lớn, tải ảnh PNG, sao chép link điểm danh, tạo lại mã QR mới và theo dõi danh sách sinh viên đã quét QR theo thời gian thực.
   - **Xét duyệt phiếu điểm & Học kỳ**: Lọc theo học kỳ/trạng thái, xem minh chứng, điều chỉnh điểm duyệt, phê duyệt hoặc gửi yêu cầu chỉnh sửa; mở/đóng đợt đánh giá.
