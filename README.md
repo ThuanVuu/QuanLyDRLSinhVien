@@ -57,6 +57,7 @@ frontend/
 │   │   └── theme.css             # Hệ thống thiết kế tông trắng & responsive Mobile Web
 │   ├── App.jsx
 │   └── main.jsx
+├── .github/workflows/deploy.yml  # Tự động build & deploy lên GitHub Pages
 ├── index.html
 ├── .env.example                  # Mẫu biến môi trường VITE_API_URL
 ├── .env.production               # Cấu hình sẵn URL Backend Render cho bản production
@@ -81,15 +82,16 @@ npm run dev
 - Truy cập trên máy tính: **`http://localhost:5173`**
 - Truy cập trên điện thoại (chung Wi-Fi): mở địa chỉ **Network** (`http://<IP-máy-tính>:5173`) mà Vite hiển thị trên Terminal.
 
-### 3. Build bản Production & Liên kết Backend Render
+### 3. Build bản Production & Deploy GitHub Pages / Vercel
 Bản production đã được cấu hình sẵn trong `.env.production` và `src/api/client.js` để tự động kết nối tới Backend Render: **`https://quanlydrlsinhvienbe.onrender.com`**.
 
 ```bash
 npm run build
 npm run preview
 ```
-- Khi deploy lên **Vercel** / **Netlify** / **GitHub Pages**, ứng dụng tự động gọi API tới `https://quanlydrlsinhvienbe.onrender.com/api` (có thể ghi đè bằng biến môi trường `VITE_API_URL`).
-- Đảm bảo đã thêm tên miền Frontend vào biến `FRONTEND_URLS` trên Render Backend và đặt `NODE_ENV=production` để cookie đăng nhập hoạt động giữa 2 tên miền.
+- **GitHub Pages (`https://thuanvuu.github.io/QuanLyDRLSinhVien/`)**: Đã tích hợp sẵn GitHub Actions workflow `.github/workflows/deploy.yml` tự động build với `VITE_BASE_PATH=/QuanLyDRLSinhVien/`, tạo `404.html` cho React Router và deploy thư mục `dist/` mỗi khi `git push`. Trong GitHub repo → **Settings → Pages → Source**, chọn **GitHub Actions**.
+- **Vercel / Netlify**: Hỗ trợ sẵn `vercel.json` (tự động build với `base: '/'` và kết nối `https://quanlydrlsinhvienbe.onrender.com/api`).
+- Đảm bảo đã thêm `https://thuanvuu.github.io` vào biến `FRONTEND_URLS` trên Render Backend và đặt `NODE_ENV=production` để cookie đăng nhập hoạt động giữa 2 tên miền.
 
 ---
 
