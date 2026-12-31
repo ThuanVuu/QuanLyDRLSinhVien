@@ -1,0 +1,92 @@
+# UniScore DRL — Frontend (React + Vite)
+
+Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**, thiết kế theo phong cách **tông màu trắng chủ đạo, hiện đại, hài hòa**, tương thích mượt mà trên cả **Desktop** và **Mobile Web (PWA)**.
+
+---
+
+## Tính năng nổi bật
+
+- **Giao diện tối ưu cho cả Desktop & Mobile Web**:
+  - Desktop: Thanh sidebar tinh gọn bên trái, lưới KPI và bảng quản lý rõ ràng.
+  - Mobile Web: Thanh điều hướng dưới cùng (**Mobile Bottom Nav**) hỗ trợ `safe-area-inset` trên iOS, modal trượt kiểu **Bottom Sheet**, nút bấm/ô nhập tối ưu cảm ứng (`>= 44px`, font `16px` chống auto-zoom trên iOS Safari) và hỗ trợ thêm ra màn hình chính (**PWA Manifest**).
+- **Đăng nhập & Đăng ký bảo mật**:
+  - Màn hình xác thực căn giữa gọn gàng, thanh đo độ mạnh mật khẩu trực quan, ẩn/hiện mật khẩu và nút điền nhanh tài khoản dùng thử (`Admin`, `Creator`, `Sinh viên`).
+  - Giao tiếp API qua cookie `HttpOnly` (`credentials: 'include'`) kèm header chống CSRF (`X-Requested-With: XMLHttpRequest`).
+- **Không gian Sinh viên & Creator (`user` & `creator`)**:
+  - Dashboard tổng quan điểm rèn luyện, biểu đồ thanh tiến độ 5 nhóm tiêu chí và lịch sử phiếu điểm.
+  - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, lưu nháp hoặc gửi xét duyệt).
+  - Trang **Sự kiện & Hoạt động**: Đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
+  - Riêng **`creator`** có thêm quyền **Tạo sự kiện mới** và **Lấy / tải / tạo lại mã QR điểm danh** kèm danh sách sinh viên đã quét QR.
+- **Không gian Quản trị viên (`admin`)**:
+  - Dashboard thống kê toàn trường, phân bố xếp loại và nhật ký hoạt động gần đây.
+  - **Tạo sự kiện & Cấp mã QR**: Xem ảnh QR lớn, tải ảnh PNG, sao chép link điểm danh, tạo lại mã QR mới và theo dõi danh sách sinh viên đã quét QR theo thời gian thực.
+  - **Xét duyệt phiếu điểm & Học kỳ**: Lọc theo học kỳ/trạng thái, xem minh chứng, điều chỉnh điểm duyệt, phê duyệt hoặc gửi yêu cầu chỉnh sửa; mở/đóng đợt đánh giá.
+  - **Quản lý tài khoản & Phân quyền**: Tạo tài khoản, đổi vai trò (`Sinh viên` / `Creator` / `Quản trị viên`), khóa hoặc mở khóa tài khoản.
+  - **Nhật ký bảo mật**: Theo dõi lịch sử đăng nhập, thay đổi quyền, duyệt điểm và điểm danh QR.
+
+---
+
+## Cấu trúc thư mục
+
+```text
+frontend/
+├── public/
+│   ├── manifest.webmanifest      # Cấu hình PWA cho Mobile Web
+│   └── campus-hero.jpg
+├── src/
+│   ├── api/
+│   │   └── client.js             # Fetch wrapper (credentials: include + CSRF header)
+│   ├── components/
+│   │   ├── Layout.jsx            # Sidebar Desktop + Mobile Bottom Nav
+│   │   ├── ProtectedRoute.jsx    # Bảo vệ route theo đăng nhập & vai trò
+│   │   ├── QrScannerModal.jsx    # Quét mã QR bằng camera (html5-qrcode) + nhập tay
+│   │   └── StatusBadge.jsx       # Badge trạng thái, xếp loại & vai trò
+│   ├── context/
+│   │   └── AuthContext.jsx       # Trạng thái người dùng & Toast notifications
+│   ├── pages/
+│   │   ├── AuthPage.jsx          # Đăng nhập & Tạo tài khoản
+│   │   ├── DashboardPage.jsx     # Tổng quan (tự đổi theo vai trò)
+│   │   ├── SelfEvaluationPage.jsx# Tự đánh giá 5 nhóm tiêu chí
+│   │   ├── ActivitiesPage.jsx    # Sự kiện, cấp mã QR & quét QR điểm danh
+│   │   ├── CheckInPage.jsx       # Trang tự động điểm danh khi quét QR từ camera máy
+│   │   ├── AdminReviewsPage.jsx  # Xét duyệt phiếu điểm & Quản lý học kỳ
+│   │   ├── AdminUsersPage.jsx    # Quản lý tài khoản & Phân quyền RBAC
+│   │   ├── AdminSecurityPage.jsx # Nhật ký bảo mật hệ thống
+│   │   └── ProfilePage.jsx       # Hồ sơ cá nhân & Đổi mật khẩu
+│   ├── styles/
+│   │   └── theme.css             # Hệ thống thiết kế tông trắng & responsive Mobile Web
+│   ├── App.jsx
+│   └── main.jsx
+├── index.html
+├── vite.config.js                # Proxy /api -> http://localhost:4001 & host: true
+└── package.json
+```
+
+---
+
+## Hướng dẫn cài đặt & chạy
+
+### 1. Yêu cầu
+- **Node.js v20+**
+- Backend API đang chạy tại `http://localhost:4001` (xem cấu hình proxy trong `vite.config.js`).
+
+### 2. Cài đặt & chạy môi trường phát triển
+```bash
+npm install
+npm run dev
+```
+- Truy cập trên máy tính: **`http://localhost:5173`**
+- Truy cập trên điện thoại (chung Wi-Fi): mở địa chỉ **Network** (`http://<IP-máy-tính>:5173`) mà Vite hiển thị trên Terminal.
+
+### 3. Build bản Production
+```bash
+npm run build
+npm run preview
+```
+
+---
+
+## Tài khoản dùng thử
+- **Admin:** `admin@uniscore.edu.vn` / `Admin@123456`
+- **Creator:** `creator@uniscore.edu.vn` / `Creator@123456`
+- **Sinh viên:** `sv001@uniscore.edu.vn` / `Student@123`
