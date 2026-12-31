@@ -62,7 +62,6 @@ export default function AttendanceImportModal({ activity, onClose, onImported })
         duplicateColumns: d.duplicateColumns || [],
         expectedColumns: d.expectedColumns || EXPECTED_COLUMNS,
       });
-      addToast(err.message, 'error');
     } finally {
       setImporting(false);
     }
@@ -94,7 +93,13 @@ export default function AttendanceImportModal({ activity, onClose, onImported })
         sourceName: file.name,
       });
     } catch {
-      addToast('Không thể đọc tệp. Vui lòng chọn tệp .xlsx, .xls hoặc .csv hợp lệ.', 'error');
+      setColumnError({
+        message: 'Không thể đọc tệp. Vui lòng chọn tệp .xlsx, .xls hoặc .csv hợp lệ.',
+        missingColumns: [],
+        extraColumns: [],
+        duplicateColumns: [],
+        expectedColumns: EXPECTED_COLUMNS,
+      });
     }
   };
 
