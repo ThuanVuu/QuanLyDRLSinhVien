@@ -98,7 +98,7 @@ export default function AuthPage() {
           </h2>
           <p className="text-sm text-muted mt-1">
             {mode === 'login'
-              ? 'Nhập email và mật khẩu để truy cập không gian làm việc.'
+              ? 'Nhập email và mật khẩu để truy cập hệ thống.'
               : 'Đăng ký mới dành cho sinh viên. Quyền quản trị được cấp bởi Admin.'}
           </p>
         </div>

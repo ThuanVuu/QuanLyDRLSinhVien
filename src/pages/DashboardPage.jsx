@@ -312,7 +312,7 @@ function CreatorDashboard() {
       <div className="page-hero">
         <div>
           <h2 className="page-hero-title">
-            Không gian Ban tổ chức — {user?.fullName}
+            Ban tổ chức — {user?.fullName}
           </h2>
           <p className="page-hero-subtitle">
             Theo dõi nhanh số lượng đăng ký, tỷ lệ điểm danh QR và tiến độ các sự kiện phong trào.

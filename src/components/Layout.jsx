@@ -102,7 +102,7 @@ export default function Layout() {
         </div>
 
         <nav className="sidebar-nav">
-          <div className="nav-section-label">Không gian làm việc</div>
+          <div className="nav-section-label">Danh mục chính</div>
           <NavLink to="/" end className="nav-link" onClick={closeMobile}>
             <LayoutDashboard size={18} />
             <span>Tổng quan</span>
