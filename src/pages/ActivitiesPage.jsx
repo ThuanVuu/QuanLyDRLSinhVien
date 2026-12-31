@@ -16,6 +16,9 @@ import {
   Award,
   FileSpreadsheet,
   Upload,
+  Pencil,
+  Trash2,
+  AlertTriangle,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -33,6 +36,10 @@ export default function ActivitiesPage() {
   const [semesters, setSemesters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingActivity, setEditingActivity] = useState(null);
+  const [savingForm, setSavingForm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
 
   // Modal hiển thị mã QR (chỉ creator và admin)
@@ -160,26 +167,89 @@ export default function ActivitiesPage() {
     }
   };
 
-  const handleCreate = async (e) => {
+  const openCreateModal = () => {
+    const openSem = semesters.find((s) => s.status === 'open') || semesters[0];
+    setEditingActivity(null);
+    setForm({
+      semesterId: openSem ? String(openSem.id) : '',
+      title: '',
+      description: '',
+      criterionGroup: 3,
+      points: 5,
+      eventDate: new Date().toISOString().slice(0, 10),
+      startTime: '08:00',
+      endTime: '11:30',
+      location: '',
+      maxParticipants: 100,
+    });
+    setShowCreateModal(true);
+  };
+
+  const openEditModal = (act) => {
+    setEditingActivity(act);
+    setForm({
+      semesterId: String(act.semester_id || ''),
+      title: act.title || '',
+      description: act.description || '',
+      criterionGroup: Number(act.criterion_group) || 3,
+      points: Number(act.points) || 5,
+      eventDate: act.event_date || '',
+      startTime: act.start_time || '',
+      endTime: act.end_time || '',
+      location: act.location || '',
+      maxParticipants: Number(act.max_participants) || 100,
+    });
+    setShowCreateModal(true);
+  };
+
+  const handleSaveActivity = async (e) => {
     e.preventDefault();
+    setSavingForm(true);
     try {
-      const res = await api.post('/activities', {
+      const payload = {
         ...form,
         semesterId: Number(form.semesterId),
         criterionGroup: Number(form.criterionGroup),
         points: Number(form.points),
         maxParticipants: Number(form.maxParticipants),
-      });
-      addToast(res.message, 'success');
-      setShowCreateModal(false);
-      setForm((prev) => ({ ...prev, title: '', description: '', location: '' }));
-      await loadData();
-      // Tự động mở mã QR ngay sau khi tạo sự kiện
-      if (res.activity && res.qr) {
-        setQrModal({ activity: res.activity, qr: res.qr, attendees: [] });
+      };
+
+      if (editingActivity) {
+        const res = await api.put(`/activities/${editingActivity.id}`, payload);
+        addToast(res.message, 'success');
+        setShowCreateModal(false);
+        setEditingActivity(null);
+        await loadData();
+      } else {
+        const res = await api.post('/activities', payload);
+        addToast(res.message, 'success');
+        setShowCreateModal(false);
+        setForm((prev) => ({ ...prev, title: '', description: '', location: '' }));
+        await loadData();
+        // Tự động mở mã QR ngay sau khi tạo sự kiện
+        if (res.activity && res.qr) {
+          setQrModal({ activity: res.activity, qr: res.qr, attendees: [] });
+        }
       }
     } catch (err) {
       addToast(err.message, 'error');
+    } finally {
+      setSavingForm(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await api.delete(`/activities/${deleteTarget.id}`);
+      addToast(res.message, 'success');
+      setDeleteTarget(null);
+      await loadData();
+    } catch (err) {
+      addToast(err.message, 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -217,7 +287,7 @@ export default function ActivitiesPage() {
             </button>
           )}
           {canManageEvents && (
-            <button className="btn btn-primary" onClick={() => setShowCreateModal(true)}>
+            <button className="btn btn-primary" onClick={openCreateModal}>
               <Plus size={16} />
               <span>Tạo sự kiện & Mã QR</span>
             </button>
@@ -358,7 +428,33 @@ export default function ActivitiesPage() {
               <div key={act.id} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
                 <div className="flex-between mb-2">
                   <span className="badge badge-blue">Nhóm tiêu chí {act.criterion_group}</span>
-                  <span className="badge badge-emerald">+{act.points} điểm</span>
+                  <div className="flex-row" style={{ gap: 6 }}>
+                    <span className="badge badge-emerald">+{act.points} điểm</span>
+                    {canManageEvents && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          style={{ padding: '4px 6px' }}
+                          title="Chỉnh sửa hoạt động"
+                          aria-label={`Chỉnh sửa ${act.title}`}
+                          onClick={() => openEditModal(act)}
+                        >
+                          <Pencil size={14} color="#2563eb" />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          style={{ padding: '4px 6px' }}
+                          title="Xóa hoạt động"
+                          aria-label={`Xóa ${act.title}`}
+                          onClick={() => setDeleteTarget(act)}
+                        >
+                          <Trash2 size={14} color="#dc2626" />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 <h3 style={{ fontSize: '1.02rem', fontWeight: 700, marginBottom: 8 }}>{act.title}</h3>
@@ -492,17 +588,31 @@ export default function ActivitiesPage() {
         </div>
       )}
 
-      {/* Modal tạo sự kiện (Creator / Admin) */}
+      {/* Modal tạo / chỉnh sửa sự kiện (Creator / Admin) */}
       {showCreateModal && (
-        <div className="modal-backdrop" onClick={() => setShowCreateModal(false)}>
+        <div
+          className="modal-backdrop"
+          onClick={() => {
+            setShowCreateModal(false);
+            setEditingActivity(null);
+          }}
+        >
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <div className="card-title">Tạo sự kiện mới & Cấp mã QR</div>
-              <button className="btn btn-ghost btn-sm" onClick={() => setShowCreateModal(false)}>
+              <div className="card-title">
+                {editingActivity ? 'Chỉnh sửa sự kiện / hoạt động' : 'Tạo sự kiện mới & Cấp mã QR'}
+              </div>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setEditingActivity(null);
+                }}
+              >
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleCreate}>
+            <form onSubmit={handleSaveActivity}>
               <div className="modal-body">
                 <div className="form-group">
                   <label className="form-label">Học kỳ áp dụng *</label>
@@ -633,15 +743,76 @@ export default function ActivitiesPage() {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => setShowCreateModal(false)}
+                  onClick={() => {
+                    setShowCreateModal(false);
+                    setEditingActivity(null);
+                  }}
                 >
                   Hủy
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Tạo sự kiện & Cấp mã QR
+                <button type="submit" className="btn btn-primary" disabled={savingForm}>
+                  {savingForm
+                    ? 'Đang lưu...'
+                    : editingActivity
+                      ? 'Lưu thay đổi'
+                      : 'Tạo sự kiện & Cấp mã QR'}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal xác nhận xóa sự kiện (Creator / Admin) */}
+      {deleteTarget && (
+        <div className="modal-backdrop" onClick={() => !deleting && setDeleteTarget(null)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="card-title flex-row" style={{ gap: 8, color: '#b91c1c' }}>
+                <AlertTriangle size={18} />
+                <span>Xác nhận xóa hoạt động</span>
+              </div>
+              <button
+                className="btn btn-ghost btn-sm"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <p className="text-sm" style={{ marginBottom: 10 }}>
+                Bạn có chắc chắn muốn xóa hoạt động{' '}
+                <strong>“{deleteTarget.title}”</strong> không?
+              </p>
+              <div className="alert alert-warning" style={{ marginBottom: 0 }}>
+                <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                <div className="text-xs">
+                  Thao tác này sẽ xóa vĩnh viễn sự kiện, mã QR điểm danh và danh sách{' '}
+                  <strong>{deleteTarget.registered_count || 0} sinh viên đã đăng ký</strong> khỏi
+                  hệ thống. Không thể hoàn tác.
+                </div>
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+              >
+                <Trash2 size={15} />
+                <span>{deleting ? 'Đang xóa...' : 'Xác nhận xóa'}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

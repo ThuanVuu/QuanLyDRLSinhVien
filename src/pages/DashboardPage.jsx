@@ -13,6 +13,11 @@ import {
   ShieldAlert,
   AlertTriangle,
   Pencil,
+  QrCode,
+  Sparkles,
+  UserCheck,
+  UserX,
+  Plus,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -24,7 +29,386 @@ export default function DashboardPage() {
   if (user?.role === 'admin') {
     return <AdminDashboard />;
   }
+  if (user?.role === 'creator') {
+    return <CreatorDashboard />;
+  }
   return <StudentDashboard />;
+}
+
+const CRITERION_SHORT_NAMES = {
+  1: 'Nhóm 1: Ý thức học tập',
+  2: 'Nhóm 2: Nội quy & quy chế',
+  3: 'Nhóm 3: Chính trị, VH-VN, TDTT',
+  4: 'Nhóm 4: Quan hệ cộng đồng',
+  5: 'Nhóm 5: Cán bộ lớp & thành tích',
+};
+
+function CreatorDashboard() {
+  const { user } = useAuth();
+  const [activities, setActivities] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api
+      .get('/activities')
+      .then((res) => setActivities(res.activities || []))
+      .catch(() => setActivities([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="empty-state">
+        <div className="spinner" />
+      </div>
+    );
+  }
+
+  const todayIso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(new Date());
+
+  const totalEvents = activities.length;
+  const upcomingEvents = activities.filter((a) => (a.event_date || '') >= todayIso);
+  const totalRegistered = activities.reduce((sum, a) => sum + (a.registered_count || 0), 0);
+  const totalCapacity = activities.reduce((sum, a) => sum + (a.max_participants || 0), 0);
+  const totalAttended = activities.reduce((sum, a) => sum + (a.attended_count || 0), 0);
+  const totalPendingCheckin = Math.max(0, totalRegistered - totalAttended);
+
+  const fillRate = totalCapacity > 0 ? Math.round((totalRegistered / totalCapacity) * 100) : 0;
+  const attendanceRate =
+    totalRegistered > 0 ? Math.round((totalAttended / totalRegistered) * 100) : 0;
+
+  // Sự kiện có sinh viên đăng ký nhưng chưa điểm danh hết (cần theo dõi / đối chiếu)
+  const needsReconcile = activities.filter(
+    (a) => (a.registered_count || 0) > (a.attended_count || 0)
+  );
+  // Sự kiện sắp đầy chỗ (>= 85%)
+  const nearlyFull = activities.filter(
+    (a) =>
+      a.max_participants > 0 &&
+      (a.registered_count || 0) / a.max_participants >= 0.85
+  );
+
+  // Phân bổ sự kiện theo 5 nhóm tiêu chí rèn luyện
+  const groupCounts = [1, 2, 3, 4, 5].map((g) => ({
+    group: g,
+    label: CRITERION_SHORT_NAMES[g],
+    count: activities.filter((a) => Number(a.criterion_group) === g).length,
+  }));
+  const maxGroupCount = Math.max(1, ...groupCounts.map((g) => g.count));
+  const missingGroups = groupCounts.filter((g) => g.count === 0);
+
+  return (
+    <div>
+      <div className="flex-between mb-4">
+        <div>
+          <h2 style={{ fontSize: '1.3rem', fontWeight: 800 }}>
+            Không gian Ban tổ chức — {user?.fullName}
+          </h2>
+          <p className="text-sm text-muted">
+            Theo dõi nhanh số lượng đăng ký, tỷ lệ điểm danh QR và tiến độ các sự kiện phong trào.
+          </p>
+        </div>
+        <Link to="/activities" className="btn btn-primary">
+          <Plus size={16} />
+          <span>Quản lý & Tạo sự kiện</span>
+        </Link>
+      </div>
+
+      {/* Cảnh báo / Gợi ý hành động nhanh */}
+      {(needsReconcile.length > 0 || nearlyFull.length > 0) && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
+          {needsReconcile.length > 0 && (
+            <div
+              className="alert alert-warning"
+              style={{
+                marginBottom: 0,
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 12,
+                padding: '13px 16px',
+              }}
+            >
+              <div className="flex-row" style={{ alignItems: 'flex-start', gap: 10 }}>
+                <AlertTriangle size={19} style={{ flexShrink: 0, marginTop: 1 }} />
+                <div>
+                  <div className="fw-700 text-sm">
+                    Có {needsReconcile.length} sự kiện còn {totalPendingCheckin} lượt sinh viên chưa
+                    điểm danh
+                  </div>
+                  <div className="text-xs" style={{ marginTop: 2 }}>
+                    Bạn có thể mở mã QR để sinh viên quét trực tiếp hoặc tải tệp Excel/CSV/Google
+                    Sheets lên để đối chiếu điểm danh hàng loạt.
+                  </div>
+                </div>
+              </div>
+              <Link
+                to="/activities"
+                className="btn btn-secondary btn-sm"
+                style={{ background: '#ffffff', borderColor: '#fcd34d', color: '#92400e' }}
+              >
+                <QrCode size={14} /> Mở trang sự kiện
+              </Link>
+            </div>
+          )}
+
+          {nearlyFull.length > 0 && (
+            <div className="alert alert-info" style={{ marginBottom: 0 }}>
+              <Users size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+              <div className="text-xs">
+                <strong>Sắp hết chỗ:</strong>{' '}
+                {nearlyFull
+                  .map(
+                    (a) =>
+                      `${a.title} (${a.registered_count}/${a.max_participants} SV)`
+                  )
+                  .join(' · ')}{' '}
+                — bạn có thể chỉnh sửa tăng số lượng tối đa nếu cần.
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 4 KPI dành riêng cho Ban tổ chức */}
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <div>
+            <div className="kpi-label">Tổng sự kiện đang có</div>
+            <div className="kpi-value">{totalEvents}</div>
+            <div className="kpi-hint">{upcomingEvents.length} sự kiện sắp/đang diễn ra</div>
+          </div>
+          <div className="kpi-icon blue">
+            <CalendarHeart size={20} />
+          </div>
+        </div>
+
+        <div className="kpi-card">
+          <div>
+            <div className="kpi-label">Tổng lượt SV đăng ký</div>
+            <div className="kpi-value">{totalRegistered}</div>
+            <div className="kpi-hint">
+              Tỷ lệ lấp đầy: {fillRate}% ({totalRegistered}/{totalCapacity})
+            </div>
+          </div>
+          <div className="kpi-icon violet">
+            <Users size={20} />
+          </div>
+        </div>
+
+        <div className="kpi-card">
+          <div>
+            <div className="kpi-label">Đã điểm danh hoàn tất</div>
+            <div className="kpi-value">{totalAttended}</div>
+            <div className="kpi-hint">Tỷ lệ hoàn tất: {attendanceRate}%</div>
+          </div>
+          <div className="kpi-icon emerald">
+            <UserCheck size={20} />
+          </div>
+        </div>
+
+        <div className="kpi-card">
+          <div>
+            <div className="kpi-label">Chưa điểm danh</div>
+            <div className="kpi-value">{totalPendingCheckin}</div>
+            <div className="kpi-hint">
+              {needsReconcile.length} sự kiện cần đối chiếu
+            </div>
+          </div>
+          <div className="kpi-icon amber">
+            <UserX size={20} />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-dashboard">
+        {/* Danh sách tiến độ đăng ký & điểm danh từng sự kiện */}
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <div className="card-title">Tiến độ đăng ký & điểm danh sự kiện</div>
+              <div className="card-subtitle">
+                Theo dõi lượng tham gia và trạng thái hoàn tất từng hoạt động
+              </div>
+            </div>
+            <Link to="/activities" className="btn btn-secondary btn-sm">
+              Quản lý tất cả
+            </Link>
+          </div>
+
+          {activities.length === 0 ? (
+            <div
+              style={{
+                border: '1.5px dashed var(--border-light)',
+                borderRadius: 14,
+                background: 'var(--bg-canvas)',
+                padding: '38px 20px',
+                textAlign: 'center',
+              }}
+            >
+              <div
+                className="kpi-icon blue"
+                style={{ width: 48, height: 48, borderRadius: 14, margin: '0 auto 12px' }}
+              >
+                <CalendarHeart size={24} />
+              </div>
+              <div className="fw-700" style={{ fontSize: '0.96rem', marginBottom: 4 }}>
+                Chưa có sự kiện nào được tạo
+              </div>
+              <p className="text-xs text-muted mb-3">
+                Bắt đầu tạo hoạt động đầu tiên hoặc nhờ Trợ lý AI tạo sự kiện kèm mã QR nhanh chóng.
+              </p>
+              <Link to="/activities" className="btn btn-primary btn-sm">
+                <Plus size={14} /> Tạo sự kiện mới
+              </Link>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {activities.slice(0, 6).map((act) => {
+                const regPct =
+                  act.max_participants > 0
+                    ? Math.min(100, Math.round(((act.registered_count || 0) / act.max_participants) * 100))
+                    : 0;
+                const attPct =
+                  (act.registered_count || 0) > 0
+                    ? Math.round(((act.attended_count || 0) / act.registered_count) * 100)
+                    : 0;
+                const isUpcoming = (act.event_date || '') >= todayIso;
+
+                return (
+                  <div
+                    key={act.id}
+                    style={{
+                      padding: 14,
+                      borderRadius: 12,
+                      border: '1px solid var(--border-light)',
+                      background: 'var(--bg-canvas)',
+                    }}
+                  >
+                    <div className="flex-between mb-1">
+                      <div className="flex-row" style={{ gap: 6 }}>
+                        <span className="badge badge-blue">Nhóm {act.criterion_group}</span>
+                        <span className="badge badge-emerald">+{act.points}đ</span>
+                      </div>
+                      <span className={`badge ${isUpcoming ? 'badge-violet' : 'badge-slate'}`}>
+                        {isUpcoming ? 'Sắp / Đang diễn ra' : 'Đã qua ngày'}
+                      </span>
+                    </div>
+
+                    <div className="fw-700 text-sm mt-1">{act.title}</div>
+
+                    <div className="flex-row text-xs text-muted mt-1" style={{ gap: 14 }}>
+                      <span className="flex-row" style={{ gap: 4 }}>
+                        <Calendar size={13} /> {formatEventDate(act.event_date)}
+                        {(act.start_time || act.end_time) &&
+                          ` (${act.start_time || '—'} – ${act.end_time || '—'})`}
+                      </span>
+                      {act.location && (
+                        <span className="flex-row" style={{ gap: 4 }}>
+                          <MapPin size={13} /> {act.location}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex-between text-xs mt-2 mb-1">
+                      <span className="text-muted">
+                        Đăng ký:{' '}
+                        <strong>
+                          {act.registered_count || 0}/{act.max_participants}
+                        </strong>{' '}
+                        ({regPct}%)
+                      </span>
+                      <span style={{ color: '#047857', fontWeight: 700 }}>
+                        Đã điểm danh: {act.attended_count || 0}/{act.registered_count || 0} ({attPct}%)
+                      </span>
+                    </div>
+                    <div className="progress-track" style={{ height: 6 }}>
+                      <div className="progress-fill" style={{ width: `${regPct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Cột phải: Phân bổ 5 nhóm tiêu chí + Gợi ý quản lý */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div className="card">
+            <div className="card-header">
+              <div>
+                <div className="card-title">Phân bổ theo 5 nhóm tiêu chí</div>
+                <div className="card-subtitle">
+                  Giúp cân đối hoạt động giữa các nhóm điểm rèn luyện
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {groupCounts.map((g) => (
+                <div key={g.group}>
+                  <div className="flex-between text-xs mb-1">
+                    <span className="fw-700" style={{ color: 'var(--text-primary)' }}>
+                      {g.label}
+                    </span>
+                    <span className="text-muted fw-700">{g.count} sự kiện</span>
+                  </div>
+                  <div className="progress-track" style={{ height: 7 }}>
+                    <div
+                      className="progress-fill"
+                      style={{
+                        width: `${g.count > 0 ? Math.max(8, Math.round((g.count / maxGroupCount) * 100)) : 0}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {missingGroups.length > 0 && (
+              <div
+                className="text-xs mt-3"
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  background: '#eff6ff',
+                  border: '1px solid #bfdbfe',
+                  color: '#1d4ed8',
+                }}
+              >
+                <strong>Gợi ý bổ sung:</strong> Hiện chưa có hoạt động cho{' '}
+                {missingGroups.map((g) => `Nhóm ${g.group}`).join(', ')}. Bạn có thể tạo thêm để
+                sinh viên có nhiều cơ hội tích lũy điểm đồng đều hơn.
+              </div>
+            )}
+          </div>
+
+          <div className="card">
+            <div className="card-title mb-2" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Sparkles size={16} color="#2563eb" />
+              <span>Mẹo quản lý nhanh</span>
+            </div>
+            <ul
+              className="text-xs text-muted"
+              style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, lineHeight: 1.55 }}
+            >
+              <li>
+                Bấm nút <strong>Trợ lý AI</strong> ở góc dưới phải để nhờ tạo nhanh sự kiện mới và
+                nhận ngay mã QR điểm danh.
+              </li>
+              <li>
+                Trong trang <strong>Hoạt động phong trào</strong>, bạn có thể <strong>chỉnh sửa</strong>{' '}
+                thông tin sự kiện, <strong>xóa</strong> sự kiện không còn tổ chức, tải mẫu{' '}
+                <code>.xlsx</code> có checkbox và <strong>đối chiếu điểm danh</strong> hàng loạt.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function StudentDashboard() {

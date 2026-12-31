@@ -17,8 +17,9 @@ Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**,
   - Trang **Tự đánh giá DRL** theo từng học kỳ (chấm điểm 5 nhóm / 100 điểm, đính kèm minh chứng, **tự động lưu nháp khi có thay đổi**, tự quay về trang Tổng quan cùng thông báo xác nhận sau khi gửi xét duyệt).
   - Trang **Sự kiện & Hoạt động**: Xem thời gian bắt đầu – kết thúc sự kiện, đăng ký tham gia, mở **camera quét mã QR điểm danh trực tiếp** (hoặc dán mã/link), tự động đánh dấu hoàn tất và cộng điểm vào phiếu rèn luyện.
 - **Không gian Ban tổ chức (`creator`)**:
-  - Xem tổng quan, hồ sơ cá nhân & đổi mật khẩu; không có mục **Tự đánh giá ĐRL**, không đăng ký/quét QR tham gia phong trào như sinh viên và không có quyền quản trị `/admin/*`.
-  - Có quyền **Tạo sự kiện mới**, **Lấy / tải / tạo lại mã QR điểm danh**, **đối chiếu điểm danh (Excel / CSV / Google Sheets)** và xem / tải **danh sách sinh viên đăng ký (.XLSX / .CSV)**.
+  - Trang **Tổng quan Ban tổ chức** riêng biệt: 4 chỉ số KPI tổ chức sự kiện (tổng sự kiện, tổng lượt đăng ký & tỷ lệ lấp đầy, đã điểm danh, chưa điểm danh), cảnh báo sự kiện sắp đầy chỗ / cần đối chiếu, tiến độ đăng ký & điểm danh từng sự kiện và phân bổ sự kiện theo 5 nhóm tiêu chí (kèm gợi ý nhóm tiêu chí còn thiếu).
+  - Không có mục **Tự đánh giá ĐRL**, không đăng ký/quét QR tham gia phong trào như sinh viên và không có quyền quản trị `/admin/*`.
+  - Có quyền **Tạo / Chỉnh sửa / Xóa sự kiện**, **Lấy / tải / tạo lại mã QR điểm danh**, **đối chiếu điểm danh (Excel / CSV / Google Sheets)** và xem / tải **danh sách sinh viên đăng ký (.XLSX / .CSV)**.
 - **Không gian Quản trị viên (`admin`)**:
   - Dashboard thống kê toàn trường, **đồ thị đường phân bố số lượng sinh viên theo từng xếp loại ĐRL** và nhật ký hoạt động gần đây.
   - **Tạo sự kiện, Cấp mã QR & Đối chiếu điểm danh**: Xem ảnh QR lớn, tải ảnh PNG, sao chép link điểm danh, tạo lại mã QR mới, **tải tệp CSV / Excel / link Google Sheets lên đối chiếu điểm danh** và tải danh sách sinh viên (.XLSX / .CSV).
