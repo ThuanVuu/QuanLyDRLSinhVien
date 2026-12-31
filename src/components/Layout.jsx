@@ -42,9 +42,9 @@ export default function Layout() {
   const pageTitle = PAGE_TITLES[location.pathname] || 'UniScore';
   const closeMobile = () => setSidebarOpen(false);
 
-  const isManager = user?.role === 'admin' || user?.role === 'creator';
+  const isAdmin = user?.role === 'admin';
 
-  const mobileTabs = isManager
+  const mobileTabs = isAdmin
     ? [
         { to: '/', label: 'Tổng quan', icon: LayoutDashboard, end: true },
         { to: '/admin/reviews', label: 'Duyệt điểm', icon: FileCheck2 },
@@ -99,7 +99,7 @@ export default function Layout() {
             <span>Tổng quan</span>
           </NavLink>
 
-          {user?.role === 'user' && (
+          {!isAdmin && (
             <NavLink to="/self-evaluation" className="nav-link" onClick={closeMobile}>
               <ClipboardCheck size={18} />
               <span>Tự đánh giá DRL</span>
@@ -111,7 +111,7 @@ export default function Layout() {
             <span>Hoạt động phong trào</span>
           </NavLink>
 
-          {isManager && (
+          {isAdmin && (
             <>
               <div className="nav-section-label">Quản trị & Xét duyệt</div>
               <NavLink to="/admin/reviews" className="nav-link" onClick={closeMobile}>

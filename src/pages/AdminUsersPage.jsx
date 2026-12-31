@@ -255,7 +255,7 @@ export default function AdminUsersPage() {
                       onChange={(e) => setForm({ ...form, role: e.target.value })}
                     >
                       <option value="user">Sinh viên (user)</option>
-                      <option value="creator">Creator — Tạo sự kiện & Quản trị (creator)</option>
+                      <option value="creator">Creator — Sinh viên + Tạo sự kiện & QR (creator)</option>
                       <option value="admin">Quản trị viên (admin)</option>
                     </select>
                   </div>

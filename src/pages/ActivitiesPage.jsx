@@ -21,6 +21,7 @@ import QrScannerModal from '../components/QrScannerModal.jsx';
 export default function ActivitiesPage() {
   const { user, addToast } = useAuth();
   const canManageEvents = user?.role === 'admin' || user?.role === 'creator';
+  const canParticipate = user?.role === 'user' || user?.role === 'creator';
 
   const [activities, setActivities] = useState([]);
   const [semesters, setSemesters] = useState([]);
@@ -170,8 +171,8 @@ export default function ActivitiesPage() {
         </div>
 
         <div className="flex-row">
-          {user?.role === 'user' && (
-            <button className="btn btn-primary" onClick={() => setShowScanner(true)}>
+          {canParticipate && (
+            <button className="btn btn-secondary" onClick={() => setShowScanner(true)}>
               <ScanLine size={16} />
               <span>Quét mã QR điểm danh</span>
             </button>
@@ -235,7 +236,7 @@ export default function ActivitiesPage() {
                 {canManageEvents && (
                   <button
                     className="btn btn-secondary"
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', marginBottom: canParticipate ? 8 : 0 }}
                     disabled={qrLoading}
                     onClick={() => openQrModal(act.id)}
                   >
@@ -244,8 +245,8 @@ export default function ActivitiesPage() {
                   </button>
                 )}
 
-                {/* Khu vực hành động cho Sinh viên */}
-                {user?.role === 'user' && (
+                {/* Khu vực hành động cho Sinh viên & Creator */}
+                {canParticipate && (
                   isCompleted ? (
                     <div
                       style={{

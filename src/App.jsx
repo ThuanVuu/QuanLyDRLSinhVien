@@ -52,7 +52,7 @@ export default function App() {
             <Route
               path="self-evaluation"
               element={
-                <ProtectedRoute roles={['user']}>
+                <ProtectedRoute roles={['user', 'creator']}>
                   <SelfEvaluationPage />
                 </ProtectedRoute>
               }
@@ -62,7 +62,7 @@ export default function App() {
             <Route
               path="admin/reviews"
               element={
-                <ProtectedRoute roles={['admin', 'creator']}>
+                <ProtectedRoute roles={['admin']}>
                   <AdminReviewsPage />
                 </ProtectedRoute>
               }
@@ -70,7 +70,7 @@ export default function App() {
             <Route
               path="admin/users"
               element={
-                <ProtectedRoute roles={['admin', 'creator']}>
+                <ProtectedRoute roles={['admin']}>
                   <AdminUsersPage />
                 </ProtectedRoute>
               }
@@ -78,7 +78,7 @@ export default function App() {
             <Route
               path="admin/security"
               element={
-                <ProtectedRoute roles={['admin', 'creator']}>
+                <ProtectedRoute roles={['admin']}>
                   <AdminSecurityPage />
                 </ProtectedRoute>
               }

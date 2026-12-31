@@ -16,7 +16,7 @@ import { ClassificationBadge, EvaluationStatusBadge } from '../components/Status
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  if (user?.role === 'admin' || user?.role === 'creator') {
+  if (user?.role === 'admin') {
     return <AdminDashboard />;
   }
   return <StudentDashboard />;
