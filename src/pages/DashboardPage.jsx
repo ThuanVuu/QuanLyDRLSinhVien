@@ -38,6 +38,10 @@ function StudentDashboard() {
         setEvaluations(evalRes.evaluations || []);
         setActivities(actRes.activities || []);
       })
+      .catch(() => {
+        setEvaluations([]);
+        setActivities([]);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -319,18 +323,31 @@ function StudentDashboard() {
 function AdminDashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadErr, setLoadErr] = useState('');
 
   useEffect(() => {
     api
       .get('/admin/stats')
       .then((res) => setData(res))
+      .catch((err) => setLoadErr(err?.message || 'Không thể tải dữ liệu thống kê.'))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <div className="empty-state">
         <div className="spinner" />
+      </div>
+    );
+  }
+
+  if (!data || !data.stats) {
+    return (
+      <div className="card empty-state">
+        <p style={{ marginBottom: 12 }}>{loadErr || 'Không thể tải bảng điều khiển.'}</p>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => window.location.reload()}>
+          Thử tải lại
+        </button>
       </div>
     );
   }
@@ -445,7 +462,9 @@ function AdminDashboard() {
                     <ShieldAlert size={12} style={{ verticalAlign: -1, marginRight: 4 }} />
                     {log.action}
                   </span>
-                  <span className="text-xs text-muted">{log.created_at}</span>
+                  <span className="text-xs text-muted">
+                    {log.created_at ? new Date(log.created_at).toLocaleString('vi-VN') : ''}
+                  </span>
                 </div>
                 <div className="text-xs mt-1">{log.details}</div>
                 <div className="text-xs text-muted">{log.actor_email}</div>

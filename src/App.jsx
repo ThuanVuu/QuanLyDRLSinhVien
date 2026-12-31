@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { clearSessionToken } from './api/client.js';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Layout from './components/Layout.jsx';
 import SchoolLogo from './components/SchoolLogo.jsx';
@@ -14,15 +15,38 @@ import AdminUsersPage from './pages/AdminUsersPage.jsx';
 import AdminSecurityPage from './pages/AdminSecurityPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 
+function resolveRouterBasename() {
+  const configured = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '') || '/';
+  if (configured === '/') return '/';
+  const pathname = window.location.pathname || '/';
+  if (pathname.toLowerCase().startsWith(configured.toLowerCase())) {
+    return pathname.slice(0, configured.length);
+  }
+  return configured;
+}
+
 class AppErrorBoundary extends Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, errorMessage: '' };
   }
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error) {
+    return {
+      hasError: true,
+      errorMessage: error?.message || String(error || 'Unknown error'),
+    };
   }
+
+  componentDidCatch(error, info) {
+    console.error('[AppErrorBoundary]', error, info);
+  }
+
+  handleResetToAuth = () => {
+    clearSessionToken();
+    const base = import.meta.env.BASE_URL || '/';
+    window.location.href = `${base}auth`;
+  };
 
   render() {
     if (this.state.hasError) {
@@ -44,16 +68,41 @@ class AppErrorBoundary extends Component {
           <h2 style={{ margin: 0, fontSize: '1.15rem', color: '#0f172a' }}>
             Đã xảy ra sự cố hiển thị giao diện
           </h2>
-          <p style={{ margin: 0, fontSize: '0.88rem', color: '#64748b', maxWidth: 420 }}>
-            Trình duyệt có thể đang lưu bộ nhớ đệm cũ. Vui lòng tải lại trang để cập nhật phiên bản mới nhất.
+          <p style={{ margin: 0, fontSize: '0.88rem', color: '#64748b', maxWidth: 440 }}>
+            Trình duyệt có thể đang lưu bộ nhớ đệm cũ hoặc gặp lỗi dữ liệu. Vui lòng thử tải lại trang hoặc đăng nhập lại.
           </p>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => window.location.reload()}
-          >
-            Tải lại trang
-          </button>
+          {this.state.errorMessage && (
+            <code
+              style={{
+                fontSize: '0.76rem',
+                color: '#b91c1c',
+                background: '#fef2f2',
+                border: '1px solid #fecaca',
+                borderRadius: 8,
+                padding: '6px 10px',
+                maxWidth: 520,
+                wordBreak: 'break-word',
+              }}
+            >
+              {this.state.errorMessage} ({window.location.pathname})
+            </code>
+          )}
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => window.location.reload()}
+            >
+              Tải lại trang
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={this.handleResetToAuth}
+            >
+              Về trang đăng nhập
+            </button>
+          </div>
         </div>
       );
     }
@@ -92,9 +141,10 @@ function PublicOnly({ children }) {
 }
 
 export default function App() {
+  const basename = resolveRouterBasename();
   return (
     <AppErrorBoundary>
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <BrowserRouter basename={basename}>
         <AuthProvider>
           <Routes>
             <Route
