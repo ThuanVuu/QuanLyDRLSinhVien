@@ -1,19 +1,38 @@
-import { Component } from 'react';
+import { Component, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { clearSessionToken } from './api/client.js';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Layout from './components/Layout.jsx';
 import SchoolLogo from './components/SchoolLogo.jsx';
-import AuthPage from './pages/AuthPage.jsx';
-import DashboardPage from './pages/DashboardPage.jsx';
-import SelfEvaluationPage from './pages/SelfEvaluationPage.jsx';
-import ActivitiesPage from './pages/ActivitiesPage.jsx';
-import CheckInPage from './pages/CheckInPage.jsx';
-import AdminReviewsPage from './pages/AdminReviewsPage.jsx';
-import AdminUsersPage from './pages/AdminUsersPage.jsx';
-import AdminSecurityPage from './pages/AdminSecurityPage.jsx';
-import ProfilePage from './pages/ProfilePage.jsx';
+
+const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
+const SelfEvaluationPage = lazy(() => import('./pages/SelfEvaluationPage.jsx'));
+const ActivitiesPage = lazy(() => import('./pages/ActivitiesPage.jsx'));
+const CheckInPage = lazy(() => import('./pages/CheckInPage.jsx'));
+const AdminReviewsPage = lazy(() => import('./pages/AdminReviewsPage.jsx'));
+const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage.jsx'));
+const AdminSecurityPage = lazy(() => import('./pages/AdminSecurityPage.jsx'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'));
+
+function PageLoader() {
+  return (
+    <div
+      style={{
+        minHeight: '45vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+        padding: 24,
+      }}
+    >
+      <div className="spinner" />
+    </div>
+  );
+}
 
 function resolveRouterBasename() {
   const configured = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '') || '/';
@@ -146,71 +165,73 @@ export default function App() {
     <AppErrorBoundary>
       <BrowserRouter basename={basename}>
         <AuthProvider>
-          <Routes>
-            <Route
-              path="/auth"
-              element={
-                <PublicOnly>
-                  <AuthPage />
-                </PublicOnly>
-              }
-            />
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route
+                path="/auth"
+                element={
+                  <PublicOnly>
+                    <AuthPage />
+                  </PublicOnly>
+                }
+              />
 
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <Layout />
-                </ProtectedRoute>
-              }
-            >
-              <Route index element={<DashboardPage />} />
               <Route
-                path="self-evaluation"
+                path="/"
                 element={
-                  <ProtectedRoute roles={['user']}>
-                    <SelfEvaluationPage />
+                  <ProtectedRoute>
+                    <Layout />
                   </ProtectedRoute>
                 }
-              />
-              <Route path="activities" element={<ActivitiesPage />} />
-              <Route
-                path="checkin"
-                element={
-                  <ProtectedRoute roles={['user']}>
-                    <CheckInPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="admin/reviews"
-                element={
-                  <ProtectedRoute roles={['admin']}>
-                    <AdminReviewsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="admin/users"
-                element={
-                  <ProtectedRoute roles={['admin']}>
-                    <AdminUsersPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="admin/security"
-                element={
-                  <ProtectedRoute roles={['admin']}>
-                    <AdminSecurityPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="profile" element={<ProfilePage />} />
-            </Route>
+              >
+                <Route index element={<DashboardPage />} />
+                <Route
+                  path="self-evaluation"
+                  element={
+                    <ProtectedRoute roles={['user']}>
+                      <SelfEvaluationPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="activities" element={<ActivitiesPage />} />
+                <Route
+                  path="checkin"
+                  element={
+                    <ProtectedRoute roles={['user']}>
+                      <CheckInPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="admin/reviews"
+                  element={
+                    <ProtectedRoute roles={['admin']}>
+                      <AdminReviewsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="admin/users"
+                  element={
+                    <ProtectedRoute roles={['admin']}>
+                      <AdminUsersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="admin/security"
+                  element={
+                    <ProtectedRoute roles={['admin']}>
+                      <AdminSecurityPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="profile" element={<ProfilePage />} />
+              </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </AppErrorBoundary>

@@ -25,7 +25,6 @@ import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ClassificationBadge, EvaluationStatusBadge } from '../components/StatusBadge.jsx';
 import { formatEventDate } from '../utils/dateFormat.js';
-import { exportStudentsDrlExcel, exportStudentsDrlCsv } from '../utils/excelExport.js';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -734,15 +733,18 @@ function AdminDashboard() {
     setExportingType(format);
     try {
       const qs = data?.semester?.id ? `?semesterId=${data.semester.id}` : '';
-      const res = await api.get(`/admin/drl-export${qs}`);
+      const [res, excelMod] = await Promise.all([
+        api.get(`/admin/drl-export${qs}`),
+        import('../utils/excelExport.js'),
+      ]);
       if (format === 'xlsx') {
-        exportStudentsDrlExcel(res.semester, res.summary, res.rows || []);
+        excelMod.exportStudentsDrlExcel(res.semester, res.summary, res.rows || []);
         addToast(
           `Đã xuất file Excel (.xlsx) điểm rèn luyện của ${res.rows?.length || 0} sinh viên!`,
           'success'
         );
       } else {
-        exportStudentsDrlCsv(res.semester, res.rows || []);
+        excelMod.exportStudentsDrlCsv(res.semester, res.rows || []);
         addToast(
           `Đã xuất file CSV (.csv) điểm rèn luyện của ${res.rows?.length || 0} sinh viên!`,
           'success'

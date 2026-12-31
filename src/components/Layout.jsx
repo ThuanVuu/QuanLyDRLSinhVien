@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Suspense, lazy } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -16,7 +16,8 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import { RoleBadge } from './StatusBadge.jsx';
 import SchoolLogo from './SchoolLogo.jsx';
-import AiChatbotWidget from './AiChatbotWidget.jsx';
+
+const AiChatbotWidget = lazy(() => import('./AiChatbotWidget.jsx'));
 
 const PAGE_TITLES = {
   '/': 'Tổng quan điểm rèn luyện',
@@ -206,10 +207,20 @@ export default function Layout() {
         </header>
 
         <main className="page-content">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="empty-state">
+                <div className="spinner" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
 
-        <AiChatbotWidget />
+        <Suspense fallback={null}>
+          <AiChatbotWidget />
+        </Suspense>
 
         {/* Thanh điều hướng dưới cùng chuyên biệt cho Mobile Web */}
         <nav className="mobile-bottom-nav" aria-label="Điều hướng nhanh trên di động">

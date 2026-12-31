@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense, lazy } from 'react';
 import {
   Calendar,
   Clock,
@@ -23,10 +23,11 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import QrScannerModal from '../components/QrScannerModal.jsx';
-import RegistrationsModal from '../components/RegistrationsModal.jsx';
-import AttendanceImportModal from '../components/AttendanceImportModal.jsx';
 import { formatEventDate } from '../utils/dateFormat.js';
+
+const QrScannerModal = lazy(() => import('../components/QrScannerModal.jsx'));
+const RegistrationsModal = lazy(() => import('../components/RegistrationsModal.jsx'));
+const AttendanceImportModal = lazy(() => import('../components/AttendanceImportModal.jsx'));
 
 export default function ActivitiesPage() {
   const { user, addToast } = useAuth();
@@ -1080,37 +1081,43 @@ export default function ActivitiesPage() {
 
       {/* Modal danh sách sinh viên đăng ký & tải Excel đẹp / CSV (Creator & Admin) */}
       {regModal && (
-        <RegistrationsModal
-          modalData={regModal}
-          loading={regLoading}
-          onClose={() => setRegModal(null)}
-          onRefresh={() => openRegistrationsModal(regModal.activity.id)}
-        />
+        <Suspense fallback={null}>
+          <RegistrationsModal
+            modalData={regModal}
+            loading={regLoading}
+            onClose={() => setRegModal(null)}
+            onRefresh={() => openRegistrationsModal(regModal.activity.id)}
+          />
+        </Suspense>
       )}
 
       {/* Modal đối chiếu điểm danh từ CSV / Excel / Google Sheets (mở trực tiếp từ thẻ sự kiện) */}
       {importActivity && (
-        <AttendanceImportModal
-          activity={importActivity}
-          onClose={() => setImportActivity(null)}
-          onImported={async (report) => {
-            if (report) {
-              setImportBanner({
-                ...report,
-                activityTitle: report.activityTitle || importActivity.title,
-              });
-            }
-            await loadData();
-          }}
-        />
+        <Suspense fallback={null}>
+          <AttendanceImportModal
+            activity={importActivity}
+            onClose={() => setImportActivity(null)}
+            onImported={async (report) => {
+              if (report) {
+                setImportBanner({
+                  ...report,
+                  activityTitle: report.activityTitle || importActivity.title,
+                });
+              }
+              await loadData();
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Modal quét QR cho Sinh viên */}
       {showScanner && (
-        <QrScannerModal
-          onClose={() => setShowScanner(false)}
-          onSuccess={() => loadData()}
-        />
+        <Suspense fallback={null}>
+          <QrScannerModal
+            onClose={() => setShowScanner(false)}
+            onSuccess={() => loadData()}
+          />
+        </Suspense>
       )}
     </div>
   );

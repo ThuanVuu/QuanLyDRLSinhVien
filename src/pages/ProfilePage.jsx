@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, Suspense, lazy } from 'react';
 import { KeyRound, User, Camera, Trash2 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { RoleBadge } from '../components/StatusBadge.jsx';
-import AvatarUploadModal from '../components/AvatarUploadModal.jsx';
+
+const AvatarUploadModal = lazy(() => import('../components/AvatarUploadModal.jsx'));
 
 export default function ProfilePage() {
   const { user, refreshUser, addToast } = useAuth();
@@ -215,10 +216,12 @@ export default function ProfilePage() {
       </div>
 
       {showAvatarModal && (
-        <AvatarUploadModal
-          onClose={() => setShowAvatarModal(false)}
-          onSaved={() => refreshUser()}
-        />
+        <Suspense fallback={null}>
+          <AvatarUploadModal
+            onClose={() => setShowAvatarModal(false)}
+            onSaved={() => refreshUser()}
+          />
+        </Suspense>
       )}
     </div>
   );
