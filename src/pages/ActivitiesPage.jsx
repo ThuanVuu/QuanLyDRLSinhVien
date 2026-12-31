@@ -263,12 +263,12 @@ export default function ActivitiesPage() {
 
   return (
     <div>
-      <div className="flex-between mb-4">
+      <div className="page-hero">
         <div>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>
+          <h2 className="page-hero-title">
             Sự kiện & Hoạt động cộng điểm rèn luyện
           </h2>
-          <p className="text-sm text-muted">
+          <p className="page-hero-subtitle">
             {canManageEvents
               ? 'Tạo sự kiện, cấp mã QR điểm danh cho sinh viên và theo dõi danh sách hoàn tất.'
               : 'Đăng ký và quét mã QR tại sự kiện để điểm danh hoàn tất và tự động cộng điểm rèn luyện.'}
@@ -425,7 +425,10 @@ export default function ActivitiesPage() {
             const pct = Math.min(100, Math.round((act.registered_count / act.max_participants) * 100));
             const isCompleted = act.my_status === 'attended';
             return (
-              <div key={act.id} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
+              <div
+                key={act.id}
+                className={`card activity-card group-${act.criterion_group || 1}`}
+              >
                 <div className="flex-between mb-2">
                   <span className="badge badge-blue">Nhóm tiêu chí {act.criterion_group}</span>
                   <div className="flex-row" style={{ gap: 6 }}>
@@ -434,35 +437,35 @@ export default function ActivitiesPage() {
                       <>
                         <button
                           type="button"
-                          className="btn btn-ghost btn-sm"
-                          style={{ padding: '4px 6px' }}
+                          className="icon-action-btn edit"
                           title="Chỉnh sửa hoạt động"
                           aria-label={`Chỉnh sửa ${act.title}`}
                           onClick={() => openEditModal(act)}
                         >
-                          <Pencil size={14} color="#2563eb" />
+                          <Pencil size={14} />
                         </button>
                         <button
                           type="button"
-                          className="btn btn-ghost btn-sm"
-                          style={{ padding: '4px 6px' }}
+                          className="icon-action-btn delete"
                           title="Xóa hoạt động"
                           aria-label={`Xóa ${act.title}`}
                           onClick={() => setDeleteTarget(act)}
                         >
-                          <Trash2 size={14} color="#dc2626" />
+                          <Trash2 size={14} />
                         </button>
                       </>
                     )}
                   </div>
                 </div>
 
-                <h3 style={{ fontSize: '1.02rem', fontWeight: 700, marginBottom: 8 }}>{act.title}</h3>
+                <h3 style={{ fontSize: '1.04rem', fontWeight: 700, marginBottom: 8, lineHeight: 1.38 }}>
+                  {act.title}
+                </h3>
                 <p className="text-sm text-muted" style={{ flex: 1, marginBottom: 14 }}>
                   {act.description || 'Hoạt động cộng điểm rèn luyện chính thức.'}
                 </p>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
+                <div className="activity-meta-box">
                   <div className="flex-row text-xs text-muted">
                     <Calendar size={14} />{' '}
                     <span>

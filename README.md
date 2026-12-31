@@ -2,7 +2,7 @@
 
 Giao diện web cho hệ thống **Quản lý Điểm Rèn Luyện Sinh Viên**, thiết kế theo phong cách **tông màu trắng chủ đạo, hiện đại, hài hòa** với font chữ **Open Sans**, tương thích mượt mà trên cả **Desktop** và **Mobile Web (PWA)**.
 
-> **Hệ thống thiết kế (Design System):** nền trắng ngà kèm hiệu ứng ánh sáng gradient nhẹ, bóng đổ nhiều lớp mềm mại, bo góc lớn (14–26px), nút chính gradient xanh dương – chàm, thanh chỉ báo menu đang chọn, Topbar / Bottom Nav dạng kính mờ (glassmorphism), thẻ KPI có icon gradient, hiệu ứng chuyển trang / mở modal / toast mượt mà, thanh cuộn tinh gọn và hỗ trợ `prefers-reduced-motion` cho người dùng nhạy cảm chuyển động.
+> **Hệ thống thiết kế (Design System):** nền trắng ngà kèm hiệu ứng ánh sáng gradient nhẹ, bóng đổ nhiều lớp mềm mại, bo góc lớn (14–26px), banner đầu trang `.page-hero` chuyển sắc nhẹ, thẻ hoạt động phân màu thanh viền trên theo 5 nhóm tiêu chí, thanh tiến độ tổng điểm tự đánh giá, nút chính gradient xanh dương – chàm, thanh chỉ báo menu đang chọn, Topbar / Bottom Nav dạng kính mờ (glassmorphism), thẻ KPI có icon gradient, hiệu ứng chuyển trang / mở modal / toast mượt mà, thanh cuộn tinh gọn và hỗ trợ `prefers-reduced-motion` cho người dùng nhạy cảm chuyển động.
 
 ---
 

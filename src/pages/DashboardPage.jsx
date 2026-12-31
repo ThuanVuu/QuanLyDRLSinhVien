@@ -104,12 +104,12 @@ function CreatorDashboard() {
 
   return (
     <div>
-      <div className="flex-between mb-4">
+      <div className="page-hero">
         <div>
-          <h2 style={{ fontSize: '1.3rem', fontWeight: 800 }}>
+          <h2 className="page-hero-title">
             Không gian Ban tổ chức — {user?.fullName}
           </h2>
-          <p className="text-sm text-muted">
+          <p className="page-hero-subtitle">
             Theo dõi nhanh số lượng đăng ký, tỷ lệ điểm danh QR và tiến độ các sự kiện phong trào.
           </p>
         </div>
@@ -493,10 +493,10 @@ function StudentDashboard() {
         </div>
       )}
 
-      <div className="flex-between mb-4">
+      <div className="page-hero">
         <div>
-          <h2 style={{ fontSize: '1.3rem', fontWeight: 800 }}>Xin chào, {user?.fullName}</h2>
-          <p className="text-sm text-muted">
+          <h2 className="page-hero-title">Xin chào, {user?.fullName}</h2>
+          <p className="page-hero-subtitle">
             MSSV: <strong>{user?.studentCode}</strong> · Lớp:{' '}
             <strong>{user?.className || 'Chưa cập nhật'}</strong>
           </p>
@@ -775,10 +775,10 @@ function AdminDashboard() {
 
   return (
     <div>
-      <div className="flex-between mb-4">
+      <div className="page-hero">
         <div>
-          <h2 style={{ fontSize: '1.3rem', fontWeight: 800 }}>Bảng điều khiển Quản trị viên</h2>
-          <p className="text-sm text-muted">
+          <h2 className="page-hero-title">Bảng điều khiển Quản trị viên</h2>
+          <p className="page-hero-subtitle">
             Học kỳ đang theo dõi: <strong>{semester?.name || 'Chưa có'}</strong>
           </p>
         </div>

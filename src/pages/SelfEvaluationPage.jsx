@@ -196,8 +196,10 @@ export default function SelfEvaluationPage() {
       <div className="card mb-4">
         <div className="flex-between">
           <div>
-            <div className="card-title">Phiếu tự đánh giá điểm rèn luyện</div>
-            <div className="card-subtitle">
+            <div className="page-hero-title" style={{ fontSize: '1.22rem' }}>
+              Phiếu tự đánh giá điểm rèn luyện
+            </div>
+            <div className="page-hero-subtitle">
               Chọn học kỳ, tự chấm điểm theo 5 nhóm tiêu chí — mọi thay đổi sẽ tự động lưu nháp.
             </div>
           </div>
@@ -216,68 +218,75 @@ export default function SelfEvaluationPage() {
           </select>
         </div>
 
-        <div
-          style={{
-            marginTop: 18,
-            padding: 16,
-            borderRadius: 14,
-            background: '#f8fafc',
-            border: '1px solid var(--border-light)',
-          }}
-          className="flex-between"
-        >
-          <div className="flex-row" style={{ gap: 20 }}>
-            <div>
-              <div className="text-xs text-muted">Tổng điểm tự chấm</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--primary)' }}>
-                {totalSelfScore} <span className="text-sm text-muted">/ 100</span>
+        <div className="score-summary-bar">
+          <div className="flex-between">
+            <div className="flex-row" style={{ gap: 22 }}>
+              <div>
+                <div className="text-xs text-muted">Tổng điểm tự chấm</div>
+                <div
+                  style={{
+                    fontSize: '1.68rem',
+                    fontWeight: 800,
+                    color: 'var(--primary)',
+                    fontVariantNumeric: 'tabular-nums',
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {totalSelfScore} <span className="text-sm text-muted">/ 100</span>
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-muted">Xếp loại dự kiến</div>
+                <div className="mt-1">
+                  <ClassificationBadge classification={classifyLocal(totalSelfScore)} />
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-muted">Trạng thái</div>
+                <div className="mt-1">
+                  {currentEval ? (
+                    <EvaluationStatusBadge status={currentEval.status} />
+                  ) : (
+                    <span className="badge badge-slate">Chưa tạo</span>
+                  )}
+                </div>
               </div>
             </div>
-            <div>
-              <div className="text-xs text-muted">Xếp loại dự kiến</div>
-              <div className="mt-1">
-                <ClassificationBadge classification={classifyLocal(totalSelfScore)} />
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-muted">Trạng thái</div>
-              <div className="mt-1">
-                {currentEval ? (
-                  <EvaluationStatusBadge status={currentEval.status} />
-                ) : (
-                  <span className="badge badge-slate">Chưa tạo</span>
+
+            {!isLocked && (
+              <div className="flex-row" style={{ gap: 12 }}>
+                {autoSaveState === 'saving' && (
+                  <span className="badge badge-blue">
+                    <Loader2 size={13} className="spin-icon" /> Đang tự động lưu nháp...
+                  </span>
                 )}
+                {autoSaveState === 'saved' && (
+                  <span className="badge badge-emerald">
+                    <CheckCircle2 size={13} /> Đã tự lưu nháp ({lastSavedAt})
+                  </span>
+                )}
+                {autoSaveState === 'error' && (
+                  <span className="badge badge-rose">Chưa thể tự lưu nháp</span>
+                )}
+
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={submitting}
+                  onClick={handleSubmitForReview}
+                >
+                  <Send size={16} />
+                  <span>{submitting ? 'Đang gửi...' : 'Gửi xét duyệt'}</span>
+                </button>
               </div>
-            </div>
+            )}
           </div>
-
-          {!isLocked && (
-            <div className="flex-row" style={{ gap: 12 }}>
-              {autoSaveState === 'saving' && (
-                <span className="badge badge-blue">
-                  <Loader2 size={13} className="spin-icon" /> Đang tự động lưu nháp...
-                </span>
-              )}
-              {autoSaveState === 'saved' && (
-                <span className="badge badge-emerald">
-                  <CheckCircle2 size={13} /> Đã tự lưu nháp ({lastSavedAt})
-                </span>
-              )}
-              {autoSaveState === 'error' && (
-                <span className="badge badge-rose">Chưa thể tự lưu nháp</span>
-              )}
-
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={submitting}
-                onClick={handleSubmitForReview}
-              >
-                <Send size={16} />
-                <span>{submitting ? 'Đang gửi...' : 'Gửi xét duyệt'}</span>
-              </button>
-            </div>
-          )}
+          <div className="progress-track mt-3" style={{ height: 7 }}>
+            <div
+              className="progress-fill"
+              style={{ width: `${Math.min(100, Math.max(0, totalSelfScore))}%` }}
+            />
+          </div>
         </div>
 
         {currentEval?.status === 'submitted' && (
